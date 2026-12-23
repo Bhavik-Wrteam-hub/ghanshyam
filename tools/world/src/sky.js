@@ -1,5 +1,5 @@
 /* The sky, and the giant headline that stands between the sky and the island. */
-import { BufferAttribute, BufferGeometry, CanvasTexture, LinearFilter, Matrix4, Mesh, ShaderMaterial, NoColorSpace, Vector2 } from 'three';
+import { BufferAttribute, BufferGeometry, CanvasTexture, CustomBlending, LinearFilter, Matrix4, Mesh, OneFactor, ShaderMaterial, NoColorSpace, Vector2, ZeroFactor } from 'three';
 import { U, COMMON } from './light.js';
 
 export function triangle() {
@@ -15,11 +15,11 @@ export function makeSky() {
     void main(){
       vec3 d = normalize(vF.xyz / vF.w - cameraPosition); vec3 c = skyPaint(d); float h = (d.y - uHz.x) / uHz.z;
       /* thin high cloud, lit from below at sunrise and sunset */
-      vec2 q = d.xz / (max(h, 0.) * .5 + .16) * vec2(1.1, 2.6); float cl = smoothstep(.46, .86, fbm(q + uTime * .004) * .75 + fbm(q * 3.1 + 5.) * .35) * smoothstep(.02, .34, h) * smoothstep(1.9, .7, h);
+      vec2 q = d.xz / (max(h, 0.) * .5 + .16) * vec2(1.1, 2.6); float cl = smoothstep(.46, .86, fbm(q + uTime * .004) * .75 + fbm(q * 3.1 + 5.) * .35) * smoothstep(.02, .34, h) * (1. - smoothstep(.7, 1.9, h)) * smoothstep(0., .075, d.y); /* the salt hides everything below d.y = 0, so the clouds begin softly there */
       c = mix(c, mix(uPHor, vec3(1.), .30), cl * .50 * (1. - uNight * .86));
       if (uNight > .01) {
         vec3 sd = d * 190.; vec3 id = floor(sd), rn = h33(id); float s = smoothstep(.17, .0, length(fract(sd) - .25 - rn * .5)) * step(.972, rn.x);
-        c += vec3(.8, .9, 1.) * s * (.5 + .5 * sin(uTime * (1. + rn.y * 3.) + rn.z * 40.)) * uNight * smoothstep(.12, .6, h) * .9;
+        c += vec3(.8, .9, 1.) * s * (.5 + .5 * sin(uTime * (1. + rn.y * 3.) + rn.z * 40.)) * uNight * smoothstep(.12, .6, h) * smoothstep(0., .03, d.y) * .9;
       }
       if (uMoon > .01) {
         vec3 md = normalize(vec3(uSunDir.x, uSunDir.y, uSunDir.z)); float a = acos(clamp(dot(d, md), -1., 1.)); float disc = smoothstep(.0225, .0212, a);
@@ -41,7 +41,9 @@ export function makeHeadline() {
   tex.colorSpace = NoColorSpace; tex.generateMipmaps = false; tex.minFilter = tex.magFilter = LinearFilter; tex.flipY = true;
   const rows = [0, 1, 2].map(() => new Vector2(9, 10)), u = { uT: { value: tex }, uRow: { value: rows }, uShow: { value: 0 }, uShift: { value: 0 }, uInk: { value: null }, uFoot: { value: null }, uFade: { value: 1 } };
   const m = new Mesh(triangle(), new ShaderMaterial({
-    uniforms: { ...U, ...u }, depthTest: false, depthWrite: false, transparent: true,
+    /* not marked transparent: three.js would draw it after every solid thing, and the land could
+       never stand in front of the letters. Blending by hand keeps it right after the ground. */
+    uniforms: { ...U, ...u }, depthTest: false, depthWrite: false, transparent: false, blending: CustomBlending, blendSrcAlpha: ZeroFactor, blendDstAlpha: OneFactor,
     vertexShader: `varying vec2 vQ; void main(){ gl_Position = vec4(position.xy, 0., 1.); vQ = position.xy * .5 + .5; }`,
     fragmentShader: COMMON + /* glsl */`varying vec2 vQ; uniform sampler2D uT; uniform float uShow, uShift, uFade; uniform vec3 uInk, uFoot; uniform vec2 uRow[3];
     void main(){

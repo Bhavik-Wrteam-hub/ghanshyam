@@ -17,6 +17,7 @@ def mats():
     _M.update(
         emerald=flat('emerald', '#0c7a58', .42), emerald_d=flat('emerald_d', '#075c42', .5),
         gold=flat('gold', '#e0a622', .42), gold_d=flat('gold_d', '#b57f14', .5),
+        mark_e=flat('mark_e', '#0c7a58', .42, wear=0), mark_g=flat('mark_g', '#e0a622', .42, wear=0),      # the logo painted on a wall: bake.py lights it like the wall behind it
         white=flat('white', '#eef0ec', .5, wear=.08), cream=flat('cream', '#e6dcc6', .7),
         steel=flat('steel', '#9aa5a8', .45), steel_d=flat('steel_d', '#5c676b', .5), steel_l=flat('steel_l', '#c4cccd', .4),
         dark=flat('dark', '#23282a', .7), rubber=flat('rubber', '#1c1f20', .9), glass=flat('glass', '#20414a', .1, wear=.02),

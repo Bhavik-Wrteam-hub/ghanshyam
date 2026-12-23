@@ -25,7 +25,7 @@ os.makedirs(OUT, exist_ok=True)
 T0 = time.time()
 def log(*a): print('BAKE', NAME, round(time.time() - T0, 1), *a, flush=True)
 
-GLOSS = dict(b_pale=.12, b_pink=.12, emerald=.62, emerald_d=.5, gold=.66, gold_d=.5, white=.42, cream=.2, steel=.6, steel_d=.4, steel_l=.8, dark=.3, rubber=.1, glass=1.0, window=.6, lamp=.2, enamel=.95,
+GLOSS = dict(b_pale=.12, b_pink=.12, mark_e=.62, mark_g=.66, emerald=.62, emerald_d=.5, gold=.66, gold_d=.5, white=.42, cream=.2, steel=.6, steel_d=.4, steel_l=.8, dark=.3, rubber=.1, glass=1.0, window=.6, lamp=.2, enamel=.95,
              plaza_stone=.35, frond=.32, leaf=.25, fruit=.6, date=.55, feldspar=.35, milk_quartz=.55, concrete=.08)
 DIRECT = {'DIRECT', 'INDIRECT'}
 
@@ -68,6 +68,37 @@ def emitters(on):
         if m.name.split('.')[0] in ('lamp', 'window') and m.node_tree:
             for n in m.node_tree.nodes:
                 if n.type == 'BSDF_PRINCIPLED': n.inputs['Emission Strength'].default_value = (5.0 if m.name.startswith('lamp') else 2.2) if on else 0
+
+
+def take_marks(o):
+    """The logos painted on walls become an object of their own that casts no shadow."""
+    mi = [i for i, m in enumerate(o.data.materials) if m.name.startswith('mark_')]
+    if not mi or not any(f.material_index in mi for f in o.data.polygons): return None
+    q = o.copy(); q.data = o.data.copy(); bpy.context.collection.objects.link(q)
+    for ob, keep in ((o, False), (q, True)):
+        bm = bmesh.new(); bm.from_mesh(ob.data)
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if (f.material_index in mi) != keep], context='FACES'); bm.to_mesh(ob.data); bm.free(); ob.data.update()
+    q.visible_shadow = q.visible_diffuse = q.visible_glossy = q.visible_transmission = False
+    return q
+
+
+def marks_like_the_wall(q, save):
+    """Every corner of a logo takes the light of the wall right behind it, evenly spread."""
+    from mathutils import kdtree
+    S = save['props']; key = np.round(S['position'], 4); _, first = np.unique(key, axis=0, return_index=True); tree = kdtree.KDTree(len(first))
+    for i in first: tree.insert(S['position'][i].tolist(), int(i))
+    tree.balance(); col = corners(q, 'DIFFUSE', 1, {'COLOR'}); gloss, _, _ = face_info(q); A = arrays(q, {}); L = np.zeros((len(col), 3), np.float32); seen = {}
+    for c, (p, n) in enumerate(zip(A['position'], A['normal'])):
+        k = tuple(np.round(p, 4))
+        if k not in seen:
+            w = 0; s = np.zeros(3)
+            for _, i, d in tree.find_range(p.tolist(), .20):
+                if S['normal'][i] @ n > .35 or d < .03: g = math.exp(-(d / .10) ** 2); w += g; s += S['light'][i] * g
+            seen[k] = s / w if w > 1e-6 else S['light'][tree.find(p.tolist())[1]]
+        L[c] = seen[k]
+    A['albedo'] = np.concatenate([to_srgb(col), gloss[:, None]], 1).astype(np.float32); A['light'] = L; base = len(S['position'])
+    for a in S: S[a] = np.concatenate([S[a], A[a] + base if a == 'index' else A[a]]).astype(S[a].dtype)
+    log('marks', len(A['index']) // 3, 'light', L.mean(0).round(3))
 
 
 def light(which, s):
@@ -128,7 +159,7 @@ if NAME in slices.BUILD:
     me.materials.append(flat('saltm', '#e9eaec', .9)); 
     g, p = R['ground'], R['props']
     decimate(g, .20 if DRAFT else .215)
-    split_long(p, .20)
+    split_long(p, .20); marks = take_marks(p)
     if 'leaves' in R: leaves_up(R['leaves'])
     if 'water' in R: R['water'].hide_render = True
     for d in R.get('drums', []): d.hide_render = False
@@ -145,6 +176,7 @@ if NAME in slices.BUILD:
     np.save(f'{OUT}/{NAME}_light.npy', np.stack(ch, -1).astype(np.float16))     # full precision; pack.mjs squeezes it for the browser
     SAVE['ground'] = arrays(g, dict(want_uv=True))
     bake_corners(p, 'props', SAVE)
+    if marks: marks_like_the_wall(marks, SAVE)
     if 'leaves' in R: bake_corners(R['leaves'], 'leaves', SAVE)
     if 'crystals' in R: SAVE['crystals'] = arrays(R['crystals'], {})
     if 'water' in R: SAVE['water'] = arrays(R['water'], {})

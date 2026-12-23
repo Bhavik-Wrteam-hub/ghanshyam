@@ -12,13 +12,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
 import { MeshoptEncoder } from 'meshoptimizer/encoder';
-import { MeshoptSimplifier } from 'meshoptimizer/simplifier';
+import { read, write } from './slim.mjs';
 
 const [, , DIR, ...names] = process.argv;
 const OUT = path.resolve(import.meta.dirname, '../../ghanshyam-group/assets/world');
 const ALL = ['silica', 'kaolin', 'minerals', 'processors', 'farm', 'plaza', 'parts'];
 fs.mkdirSync(OUT, { recursive: true });
-await MeshoptEncoder.ready; await MeshoptSimplifier.ready;
+await MeshoptEncoder.ready;
 
 /* ---- reading numpy files ------------------------------------------------ */
 const f16 = h => { const s = h >> 15 ? -1 : 1, e = (h >> 10) & 31, m = h & 1023; return s * (e === 0 ? m * 2 ** -24 : e === 31 ? 65504 : (1 + m / 1024) * 2 ** (e - 15)); };
@@ -45,11 +45,9 @@ function npz(file) {
 /* ---- meshes ------------------------------------------------------------- */
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const LIGHT = { sky: 1.25, sun: 1.3 };           // the brightest value each kind of light can reach
-const SLIM = { ground: .42, props: .46 };          // how many of its faces a phone's copy keeps
-function mesh(m, lampMax, slim, key0) {
+function mesh(m, lampMax) {
   const n = m.position.shape[0], P = m.position.data, N = m.normal.data, G = m.grow.data, UV = m.uv?.data, A = m.albedo?.data, L = m.light?.data;
-  /* phones get every other leaf */
-  let I = m.index.data; if (slim && key0 === 'leaves') { const k = []; for (let t = 0; t < I.length / 3; t++) if (((t >> 1) & 1) === 0) k.push(I[t * 3], I[t * 3 + 1], I[t * 3 + 2]); I = k; }
+  const I = m.index.data;
   const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
   for (let i = 0; i < n * 3; i++) { lo[i % 3] = Math.min(lo[i % 3], P[i]); hi[i % 3] = Math.max(hi[i % 3], P[i]); }
   const s = Math.max(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) / 65535 || 1;
@@ -69,12 +67,6 @@ function mesh(m, lampMax, slim, key0) {
   let index = [];
   for (let t = 0; t < idx.length; t += 3) { const [a, b, c] = [idx[t], idx[t + 1], idx[t + 2]]; if (a !== b && b !== c && a !== c) index.push(a, b, c); }
   index = new Uint32Array(index);
-  /* a lighter copy for phones: fewer faces, and only the points those faces use */
-  if (slim && SLIM[key0] && index.length > 9000) {
-    const c = rows.length, f = new Float32Array(c * 3), att = new Float32Array(c * 3); rows.forEach((r, i) => { for (let k = 0; k < 3; k++) { f[i * 3 + k] = r.p[k] * s; att[i * 3 + k] = r.nn[k] / 127; } });
-    const [r] = MeshoptSimplifier.simplifyWithAttributes(index, f, 3, att, 3, [.3, .3, .3], null, Math.floor(index.length * SLIM[key0] / 3) * 3, .02, key0 === 'ground' ? ['LockBorder'] : []);
-    if (r.length < index.length * .9) index = Uint32Array.from(r);
-  }
   const [remap, unique] = MeshoptEncoder.reorderMesh(index, true, true);
   const pos = new Uint16Array(unique * 4), nor = new Int8Array(unique * 4), gro = new Uint8Array(unique * 4), uvs = UV && new Uint16Array(unique * 2), col = A && new Uint8Array(unique * 4), lig = L && new Uint8Array(unique * 4);
   rows.forEach((r, i) => {
@@ -117,14 +109,15 @@ for (const name of names.length ? names : ALL) {
   if (!fs.existsSync(`${DIR}/${name}.npz`)) { console.log(name, 'is not baked yet'); continue; }
   const src = npz(`${DIR}/${name}.npz`), pic = await pictures(name), info = round(JSON.parse(fs.readFileSync(`${DIR}/${name}.json`, 'utf8'))), said = [];
   if (!src.ground) { let mx = .02; for (const k in src) if (src[k].light) for (let i = 2; i < src[k].light.data.length; i += 3) mx = Math.max(mx, Math.min(1.2, src[k].light.data[i])); pic.lampMax = mx; }
-  for (const slim of src.ground ? [false, true] : [false]) {
+  {
     const meta = { light: [LIGHT.sky, LIGHT.sun, pic.lampMax], info, mesh: {} }, chunks = []; let at = 0;
     const put = b => { const r = [at, b.length]; chunks.push(b); at += b.length; const pad = (4 - at % 4) % 4; if (pad) { chunks.push(Buffer.alloc(pad)); at += pad; } return r; };
-    for (const k in src) { const m = mesh(src[k], pic.lampMax, slim, k); meta.mesh[k] = { ...m.info, at: Object.fromEntries(Object.entries(m.parts).map(([a, [b, st]]) => [a, [...put(b), st]])) }; }
-    const f = `${OUT}/${name}${slim ? '-small' : ''}.js`;
+    for (const k in src) { const m = mesh(src[k], pic.lampMax); meta.mesh[k] = { ...m.info, at: Object.fromEntries(Object.entries(m.parts).map(([a, [b, st]]) => [a, [...put(b), st]])) }; }
+    const f = `${OUT}/${name}.js`;
     fs.writeFileSync(f, `(window.GGPACK=window.GGPACK||{})["${name}"]=${JSON.stringify(meta)};window.GGPACK["${name}"].data="${Buffer.concat(chunks).toString('base64')}";\n`);
-    said.push(`${slim ? 'phone' : 'large'} ${Math.round(fs.statSync(f).size / 1024)} KB, ${Object.values(meta.mesh).reduce((a, m) => a + m.tri / 3, 0) | 0} faces`);
+    said.push(`full ${Math.round(fs.statSync(f).size / 1024)} KB, ${Object.values(meta.mesh).reduce((a, m) => a + m.tri / 3, 0) | 0} faces`);
   }
+  if (src.ground) said.push('phone ' + write(name, read(name)));        // the lighter copy for phones: see slim.mjs
   /* the ground's pictures travel apart, so a phone never downloads the large ones */
   if (pic.parts.colL) for (const z of ['L', 'S']) { const f = `${OUT}/${name}-ground-${z === 'L' ? 'large' : 'small'}.js`; fs.writeFileSync(f, `(window.GGPACK=window.GGPACK||{})["${name}-ground"]={col:"${pic.parts['col' + z].toString('base64')}",lig:"${pic.parts['lig' + z].toString('base64')}"};\n`); said.push(`ground ${Math.round(fs.statSync(f).size / 1024)} KB`); }
   console.log(name.padEnd(11), said.join(' | '), 'lamp', pic.lampMax.toFixed(3));

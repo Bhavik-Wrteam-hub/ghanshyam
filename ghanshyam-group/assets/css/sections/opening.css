@@ -1,9 +1,6 @@
 /* ==========================================================================
    THE OPENING: the world behind the page, the first screen, five companies.
    ========================================================================== */
-.stage { position: fixed; inset: 0; z-index: 0; width: 100vw; height: 100lvh; background: #06151F; }
-.haze { --haze: 244, 247, 248; --haze-to: 60%; position: fixed; inset: 0; z-index: 1; height: 100lvh; pointer-events: none; opacity: 0; background: linear-gradient(90deg, rgba(var(--haze), .97) 0, rgba(var(--haze), .89) calc(var(--haze-to) - 34%), rgba(var(--haze), .48) calc(var(--haze-to) - 16%), rgba(var(--haze), 0) var(--haze-to)); }
-main, .site-footer { position: relative; z-index: 2; }
 .opening { position: relative; }
 
 /* ---- The first screen ------------------------------------------------------------------ */
@@ -78,7 +75,6 @@ main, .site-footer { position: relative; z-index: 2; }
 
 /* ---- Phones and upright tablets: the land above, the words below ------------------------------- */
 @media (max-aspect-ratio: 82/100) {
-  .haze { background: linear-gradient(0deg, rgba(var(--haze), .98) 0, rgba(var(--haze), .94) 44%, rgba(var(--haze), .62) 54%, rgba(var(--haze), 0) 66%); }
   .hero__head { padding-inline: 12px; }
   .hero__title { font-size: min(12.6vw, 11svh); font-stretch: 106%; letter-spacing: -0.045em; line-height: .96; }
   .hero__foot { flex-direction: column; align-items: stretch; gap: 1rem; padding-bottom: max(6px, env(safe-area-inset-bottom)); }

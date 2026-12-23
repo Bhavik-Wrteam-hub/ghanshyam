@@ -1092,6 +1092,7 @@ window.SITE_CONTENT = {
     kicker: "Why buyers choose us",
     title: "No surprises at your gate.",
     lede: "Since {silica.since}, glass, foundry and ceramics makers have taught us what a buyer needs most: the same material, every load, on time.",
+    film: footage("quarry", "A dawn flight over the white terraces of the quarry"),   /* the film behind the title */
     items: [
       { icon: "quarry", title: "One owner, quarry to truck", text: "We run the quarry, the washing plant, the lab and the trucks ourselves, so nothing slips between handovers.", link: { label: "How we make it", href: "#process" } },
       { icon: "lab", title: "Tested before it moves", text: "Every lot is sieved and checked in our own lab, and its report travels with the truck.", link: { label: "How we test", href: "#quality" } },
@@ -1256,6 +1257,7 @@ window.SITE_CONTENT = {
     sieveMesh: "Mesh",
     sieveCoarse: "Coarse",
     opensInNewTab: "(opens in a new tab)",
+    wholePlant: "See the whole plant",           /* back from one place to the whole plant */
     motionOff: "Pause all movement",             /* the small round button beside WhatsApp */
     motionOn: "Play all movement",
     back: "Scroll back",                         /* the two arrows beside the products */

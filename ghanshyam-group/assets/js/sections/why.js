@@ -1,25 +1,22 @@
-/* WHY US: the short answer for a buyer in a hurry. Four reasons, each one a
-   card that links to the section further down that proves it. */
+/* ==========================================================================
+   WHY US: the short answer for a buyer in a hurry. The title stands in the sky
+   of the quarry film, night falls over the ground, and the four reasons are on
+   it. Each one leads to the section that proves it.
+   ========================================================================== */
 (function () {
   'use strict';
   var GG = window.GG, h = GG.h;
 
   GG.sections.why = {
     render: function (root, C) {
-      var d = C.why;
-      root.appendChild(h('div', { class: 'container why' },
-        GG.head(d, 'why-title', { cls: 'why__head' }),
-        h('ol', { class: 'why__list', role: 'list', 'data-reveal': '' },
-          d.items.map(function (it, i) {
-            return h('li', { class: 'why-card', 'data-sample': GG.hasS(it) ? '' : null },
-              h('span', { class: 'why-card__top', 'aria-hidden': 'true' },
-                h('span', { class: 'why-card__icon' }, GG.icon(it.icon)),
-                h('span', { class: 'why-card__num mono', text: String(i + 1).padStart(2, '0') })),
-              h('h3', { class: 'why-card__title', text: it.title }),
-              h('p', { class: 'why-card__text', text: it.text }),
-              it.link ? h('a', { class: 'link why-card__link', href: it.link.href },
-                h('span', { text: it.link.label }), GG.icon('arrow-right')) : null);
-          }))));
-    }
+      var d = C.why, film = d.film ? GG.deep(d.film) : null;
+      root.appendChild(h('div', { class: 'why__sky' },
+        film ? h('figure', { class: 'why__film', role: 'img', 'aria-label': GG.txt(film.alt) }, GG.loop(film)) : null,
+        h('div', { class: 'container' }, GG.head(d, 'why-title'))));
+      root.appendChild(h('ul', { class: 'why__list container', role: 'list' }, d.items.map(function (it) {
+        return h('li', { sample: it.text }, h('h3', { class: 'h3', text: it.title }), h('p', { text: it.text }), it.link ? h('a', { class: 'link', href: it.link.href, text: it.link.label }) : null);
+      })));
+    },
+    init: function (root) { GG.playLoops(root); }
   };
 })();

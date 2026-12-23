@@ -1,230 +1,59 @@
-/* SILICA SAND ================================================================ */
-/* clip, not hidden: hidden would stop the grain photo from staying in view
-   (position: sticky) while the specs scroll past */
-.silica { overflow: clip; }
-.silica__picker-label { color: var(--text-secondary); margin-bottom: var(--space-4); }
+/* ==========================================================================
+   THE FIVE GRADES: a turning block, a spec sheet and a strip of sand.
+   ========================================================================== */
+.grades { background: linear-gradient(var(--salt), var(--salt-2)); }
+.grades__head { max-width: none; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: end; column-gap: clamp(30px, 6vw, 110px); }
+.grades__picks { margin-top: clamp(1.4rem, 3vw, 2.8rem); }
+.grades__in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr); gap: clamp(30px, 6vw, 110px); align-items: center; margin-top: clamp(1rem, 2.4vw, 2.2rem); }
+.grades__block { display: grid; place-items: center; padding-block: clamp(3.6rem, 6vw, 6rem) clamp(3rem, 5vw, 5rem); }
+.grades .prism { --w: min(33vw, 66svh, 560px); }
+.lens { position: absolute; left: 0; top: 0; z-index: 3; width: 168px; height: 168px; border-radius: 50%; border: 3px solid #fff; background-color: #EFE8DA; background-repeat: no-repeat; box-shadow: 0 0 0 1px rgba(10, 42, 50, .20), 0 18px 40px rgba(8, 32, 40, .34); pointer-events: none; opacity: 0; transition: opacity .25s linear; }
+.lens.is-on { opacity: 1; }
 
-/* Grade cards (tabs) */
-.grade-cards {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: clamp(10px, 1.2vw, 18px);
-}
-.grade-card {
-  --lift: 0px;
-  padding: 0;
-  border: 0;
-  background: none;
-  text-align: left;
-  border-radius: var(--radius-l);
-  perspective: 900px;
-}
-.grade-card__inner {
-  --rx: 0deg;
-  --ry: 0deg;
-  display: grid;
-  gap: 6px;
-  height: 100%;
-  padding: 10px 10px 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-l);
-  background: var(--panel-raised);
-  box-shadow: var(--shadow-1);
-  transform: translateY(var(--lift)) rotateX(var(--rx)) rotateY(var(--ry));
-  transition: transform 500ms var(--ease-out), box-shadow var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out);
-}
-.grade-card:hover { --lift: -3px; }
-.grade-card:hover .grade-card__inner { box-shadow: var(--shadow-2); }
-.grade-card[aria-selected="true"] { --lift: -6px; }
-.grade-card[aria-selected="true"] .grade-card__inner {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent), var(--shadow-2);
-}
-.grade-card__img {
-  display: block;
-  aspect-ratio: 4 / 3;
-  border-radius: var(--radius-m);
-  overflow: hidden;
-  margin-bottom: 8px;
-  background: var(--panel);
-}
-.grade-card__img img { width: 100%; height: 100%; object-fit: cover; transition: transform 900ms var(--ease-out); }
-.grade-card:hover .grade-card__img img, .grade-card[aria-selected="true"] .grade-card__img img { transform: scale(1.07); }
-.grade-card__code { color: var(--text-tertiary); padding-inline: 6px; font-size: 11.5px; }
-.grade-card[aria-selected="true"] .grade-card__code { color: var(--accent); }
-.grade-card__name {
-  padding-inline: 6px;
-  font-family: var(--font-display);
-  font-stretch: var(--display-stretch);
-  font-weight: 700;
-  font-size: 1.02rem;
-  line-height: 1.2;
-}
-.grade-card__short { padding-inline: 6px; font-size: 0.875rem; line-height: 1.45; color: var(--text-secondary); }
-.grade-card__bar {
-  position: relative;
-  display: block;
-  height: 3px;
-  margin: 10px 6px 0;
-  background: var(--line);
-  border-radius: 3px;
-}
-.grade-card__bar span {
-  position: absolute;
-  inset: 0;
-  background: var(--text-secondary);
-  transform-origin: left;
-  transform: translateX(calc(var(--a) * 100%)) scaleX(calc(var(--b) - var(--a)));
-}
-.grade-card[aria-selected="true"] .grade-card__bar span { background: var(--accent); }
+/* ---- The spec sheet -------------------------------------------------------------------------- */
+.sheets { display: grid; }
+.sheet { grid-area: 1 / 1; opacity: 0; visibility: hidden; transform: translateY(18px); transition: opacity .18s linear, transform .3s linear, visibility 0s .18s; }
+.sheet.is-on { opacity: 1; visibility: visible; transform: none; transition: opacity .4s linear .14s, transform .8s var(--ease-out) .12s; }
+.sheet__code { font-weight: 640; letter-spacing: -0.01em; color: var(--emerald); }
+.sheet__name { margin: .05em 0 .12em -.04em; font-size: clamp(2.3rem, 4.6vw, 4.7rem); font-weight: 690; font-stretch: 112%; letter-spacing: -0.044em; line-height: .96; }
+.sheet__short { max-width: 30rem; font-size: clamp(1.08rem, 1.25vw, 1.22rem); line-height: 1.46; color: var(--ink-2); }
+.sheet__sub { font-size: 1rem; font-weight: 640; letter-spacing: -0.012em; }
+.sheet__tables, .sheet__lists { display: grid; grid-template-columns: 1fr 1fr; gap: 0 clamp(20px, 3vw, 52px); }
+.sheet__tables { padding-top: clamp(1.2rem, 2.2vw, 2rem); }
+.sheet__lists { padding-top: 1.3rem; }
+.sheet__list { padding-top: .3rem; color: var(--ink-2); line-height: 1.55; }
+.spec__row { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: .48rem 0; border-bottom: 1px solid var(--line); line-height: 1.35; }
+.spec__row dt { color: var(--ink-2); }
+.spec__row dd { font-weight: 600; text-align: right; letter-spacing: -0.01em; }
+/* the first line of the chemistry is what a buyer looks for: the silica */
+.sheet__chem .spec__row:first-child { padding: 0 0 .5rem; border-bottom: 2px solid var(--ink); }
+.sheet__chem .spec__row:first-child dt { color: var(--ink); font-weight: 640; font-size: 1.15rem; }
+.sheet__chem .spec__row:first-child dd { font-size: clamp(1.5rem, 2.2vw, 2.2rem); font-weight: 690; font-stretch: 108%; letter-spacing: -0.04em; line-height: 1.1; white-space: nowrap; }
+.sheet__note { padding-top: 1.1rem; font-size: var(--fs-small); color: var(--ink-3); }
+.sheet__cta { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.8rem; padding-top: 1.1rem; }
 
-/* The detail panel */
-.grade-panel {
-  margin-top: clamp(1.5rem, 1rem + 2vw, 2.5rem);
-  border-radius: calc(var(--radius-l) + 4px);
-  background: var(--panel-raised);
-  box-shadow: var(--shadow-2);
-  border: 1px solid var(--line);
-}
-.grade-panel:focus-visible { outline-offset: 4px; }
-.grade-panel__inner {
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-  gap: clamp(1.5rem, 1rem + 3vw, 4rem);
-  padding: clamp(14px, 1.5vw, 22px);
-  align-items: start;
-}
-.grade-panel__visual { position: sticky; top: 100px; }
-.loupe-frame {
-  position: relative;
-  aspect-ratio: 4 / 3;
-  border-radius: var(--radius-l);
-  overflow: hidden;
-  background: var(--panel);
-  cursor: zoom-in;
-}
-.loupe-frame img { width: 100%; height: 100%; object-fit: cover; }
-.loupe {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 160px;
-  height: 160px;
-  border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.95);
-  box-shadow: 0 0 0 1px rgba(18, 35, 28, 0.18), var(--shadow-3);
-  background-repeat: no-repeat;
-  background-color: var(--panel);
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity var(--dur-2) var(--ease-out);
-}
-.loupe-frame.is-looking .loupe { opacity: 1; }
-.grade-panel__stamp {
-  position: absolute;
-  left: 14px;
-  top: 14px;
-  padding: 6px 10px;
-  border-radius: 8px;
-  background: rgba(251, 250, 247, 0.82);
-  backdrop-filter: blur(8px);
-  color: var(--accent);
-  font-size: 12px;
-}
+/* ---- The strip of sand, from flour to coarse grain ---------------------------------------------- */
+.strip { margin-top: clamp(1.6rem, 3.4vw, 3.4rem); }
+.strip__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .3rem 2rem; }
+.strip__title { font-size: 1rem; font-weight: 640; letter-spacing: -0.012em; }
+.strip__axis { display: none; }
+.strip__sand { position: relative; padding-top: 3.2rem; }
+.strip__range { position: absolute; left: 0; top: .5rem; font-size: clamp(1.4rem, 2vw, 2rem); font-weight: 680; font-stretch: 108%; letter-spacing: -0.035em; line-height: 1.2; white-space: nowrap; }
+.strip__canvas { width: 100%; height: clamp(84px, 9.4vw, 138px); }
+.strip__marks { position: relative; height: 2.6rem; font-size: var(--fs-small); font-weight: 540; color: var(--ink-2); }
+.strip__mark { position: absolute; top: 0; padding-top: 14px; transform: translateX(-50%); }
+.strip__mark::before { content: ""; position: absolute; left: 50%; top: 0; width: 2px; height: 10px; background: var(--ink-3); }
+.strip__unit { position: absolute; left: 0; top: 14px; }
 
-.grade-panel__body { display: grid; gap: var(--space-6); padding: clamp(0.5rem, 1.5vw, 1.5rem) clamp(0.25rem, 1.5vw, 1.25rem) clamp(0.75rem, 1.5vw, 1.25rem) 0; }
-.grade-panel__title { display: grid; gap: 6px; }
-.grade-panel__code { color: var(--accent); }
-.grade-panel__title .h3 { font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.4rem); }
-.grade-panel__specs, .grade-panel__lists {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-6);
-}
-.spec__title { color: var(--text-secondary); font-weight: 500; margin-bottom: var(--space-2); }
-.spec { display: grid; }
-.spec__row {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: var(--space-3);
-  padding: 9px 0;
-  border-bottom: 1px solid var(--line);
-  font-size: 0.9375rem;
-}
-.spec__row dt { color: var(--text-secondary); }
-.spec__row dd { margin: 0; font-family: var(--font-mono); font-size: 0.875rem; text-align: right; font-variant-numeric: tabular-nums; }
-.grade-panel__note { font-size: var(--fs-small); color: var(--text-tertiary); }
-
-/* The sieve scale */
-.sieve { display: grid; gap: 10px; }
-.sieve__head { display: flex; justify-content: space-between; align-items: baseline; }
-.sieve__head .mono { color: var(--text-secondary); }
-.sieve__val { font-family: var(--font-mono); font-size: 0.9375rem; color: var(--text-primary); }
-.sieve__track { position: relative; height: 34px; }
-.sieve__track::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 10px;
-  height: 8px;
-  border-radius: 8px;
-  background: linear-gradient(90deg, #FBFAF7, #D7DEDB);
-  box-shadow: inset 0 0 0 1px var(--line);
-}
-.sieve__range {
-  position: absolute;
-  left: 0;
-  top: 10px;
-  width: 100%;
-  height: 8px;
-  background: var(--accent);
-  transform-origin: left;
-  transform: translateX(calc(var(--a) * 100%)) scaleX(calc(var(--b) - var(--a)));
-  animation: sieve-in 900ms var(--ease-out) both;
-}
-@keyframes sieve-in { from { opacity: 0; } to { opacity: 1; } }
-.sieve__tick {
-  position: absolute;
-  top: 6px;
-  left: calc(var(--x) * 100%);
-  width: 1px;
-  height: 16px;
-  background: rgba(18, 35, 28, 0.35);
-}
-.sieve__tick span {
-  position: absolute;
-  top: 18px;
-  left: 50%;
-  transform: translateX(-50%);
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  color: var(--text-tertiary);
-}
-.sieve__axis { display: flex; justify-content: space-between; color: var(--text-tertiary); font-size: 10.5px; margin-top: 4px; }
-
-@media (max-width: 1100px) {
-  .grade-cards-wrap { margin-inline: calc(var(--gutter) * -1); }
-  .grade-cards {
-    grid-template-columns: none;
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(220px, 34%);
-    overflow-x: auto;
-    padding: 10px var(--gutter) 18px;
-    scroll-snap-type: x mandatory;
-    scroll-padding-inline: var(--gutter);
-    scrollbar-width: none;
-  }
-  .grade-cards::-webkit-scrollbar { display: none; }
-  .grade-card { scroll-snap-align: start; }
-}
-@media (max-width: 860px) {
-  .grade-panel__inner { grid-template-columns: 1fr; }
-  .grade-panel__visual { position: relative; top: 0; }
-  .grade-panel__body { padding: 0 6px 6px; }
+@media (max-width: 900px) {
+  .grades__head { grid-template-columns: minmax(0, 1fr); }
+  .grades__in { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .grades__block { padding-block: 4.4rem 4rem; }
+  .grades .prism { --w: min(66vw, 40svh); perspective: 1200px; }
 }
 @media (max-width: 560px) {
-  .grade-cards { grid-auto-columns: 72%; }
-  .grade-panel__specs, .grade-panel__lists { grid-template-columns: 1fr; gap: var(--space-5); }
+  .sheet__tables, .sheet__lists { gap: 0 18px; }
+  .sheet__tables { grid-template-columns: 1fr; row-gap: 1.4rem; }
+  .sheet__cta .btn { width: 100%; }
 }
+@media (prefers-reduced-motion: reduce) { .sheet { transition: none !important; } }

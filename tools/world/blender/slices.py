@@ -601,7 +601,7 @@ def processors():
         p.growing(.42 + .06 * i, 3.4); tops.append(silo(p, (x, -4.35, .03), .50, 2.05))
         old = p.push(Matrix.Translation((x, -4.35, 1.95))); V, F = None, None
         from props import _logo
-        for part, ink in (('BODY', 'emerald'), ('WAVE', 'gold')):
+        for part, ink in (('BODY', 'mark_e'), ('WAVE', 'mark_g')):
             V, F = _logo(part, .60, .022); R = .512
             p.add([((R + z) * math.sin(a / R), -(R + z) * math.cos(a / R), b) for a, b, z in V], F, k[ink])
             p.add([(-(R + z) * math.sin(a / R), (R + z) * math.cos(a / R), b) for a, b, z in V], F, k[ink])
@@ -733,7 +733,7 @@ def farm():
         q = .20 - .06 * zz / .95
         for s in (-1, 1): p.beam((x - q, y + s * q, z + zz), (x + q, y + s * q, z + zz), .016, k['emerald_d']); p.beam((x + s * q, y - q, z + zz), (x + s * q, y + q, z + zz), .016, k['emerald_d'])
     p.lathe([(.27, z + .95), (.27, z + 1.32), (.285, z + 1.33), (.285, z + 1.36), (.05, z + 1.47), (0, z + 1.48)], k['white'], 32, (x, y, 0), mats=[k['white'], k['emerald'], k['emerald'], k['emerald'], k['emerald']])
-    mark(p, T((x, y - .272, z + 1.135)) @ FRONT, .27, .012)
+    mark(p, T((x, y - .272, z + 1.135)) @ FRONT, .27, .012, 'mark_e', 'mark_g')
     p.tube([(x + .2, y, z + 1.0), (x + .32, y, z + .9), (x + .34, y, z + .1), (1.55, -6.75, .10)], .016, k['steel_l'], 7)
     # harvest: crates of dates and pomegranates, sacks and people
     p.growing(.62, .4)

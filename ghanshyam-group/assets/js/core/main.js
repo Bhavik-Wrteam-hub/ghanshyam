@@ -77,7 +77,7 @@
   }
 
   /* The 3D world: all five companies on the homepage, one on each company's page */
-  if (GG.stage) GG.stage.start(company ? [company.id] : GG.stage.ORDER, company ? {} : { open: !location.hash, plaza: true });
+  if (GG.stage) GG.stage.start(company ? [company.id] : GG.stage.ORDER, company ? { arrive: !location.hash && !!document.querySelector('.dhero'), files: { silica: 'works' }, wait: company.id === 'silica' ? 2800 : 0, warm: company.id === 'silica' } : { open: !location.hash, plaza: true });
 
   /* A row of cards you swipe on a phone can also be reached and moved by keyboard */
   function swipeRows() {

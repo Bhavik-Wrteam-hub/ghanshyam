@@ -12,6 +12,8 @@
    - Light: one soft key light from the upper left, a cool fill from the
      right, wrap lighting for translucency, facet glints, crevice occlusion.
    - Grounding: a soft heap shadow and a contact shadow under every loose grain.
+   - Place: the morning sky and the salt desert of the 3D world, with the company's
+     name standing in the sky behind the stream.
    - Physics: the stream falls under gravity and widens; impacts throw grains
      that bounce and roll down the 31 degree slope; the heap grows in shells,
      each new grain rolling from the top to its resting place; loose grains
@@ -22,6 +24,7 @@
    closes, so nothing renders while the scene is still.
    Interface matches the canvas fallback in hero.js:
      resize(), frame(volume, flow, dt), still(hf), alive(), stats()
+   and, only here: look(), seat(s), letters(...), sky(show, shift, fade), wake()
    ========================================================================== */
 (function () {
   'use strict';
@@ -220,8 +223,8 @@
     '  float flick = 1.0 + vSpin * 2.0 * pow(max(0.0, sin(uTime * 21.0 + vSeed * 63.0)), 10.0);',
     '  float shade = fract(vSeed * 3.71);',
     '  vec3 albedo = vec3(0.958, 0.967, 0.963) * (0.9 + 0.1 * shade) * (shade < 0.08 ? 0.95 : 1.0);',
-    '  vec3 col = albedo * (vec3(0.905, 0.925, 0.93) * 0.70 + vec3(1.0, 0.994, 0.982) * diff * 0.34 + vec3(0.86, 0.9, 0.93) * fill * 0.07);',
-    '  col *= mix(0.72, 1.0, ao) * mix(0.8, 1.04, form);',
+    '  vec3 col = albedo * (vec3(0.800, 0.862, 0.935) * 0.66 + vec3(1.0, 0.930, 0.805) * diff * 0.47 + vec3(0.93, 0.90, 0.86) * fill * 0.08);',
+    '  col *= mix(0.70, 1.0, ao) * mix(vec3(0.70, 0.755, 0.83), vec3(1.05, 1.035, 1.005), form);',
     '  col += vec3(1.0) * sp * facet * flick * 0.55;',
     '  col += vec3(0.98, 1.0, 1.0) * pow(1.0 - tx.b, 2.0) * wrap * 0.07;',
     '  col = clamp(col, 0.0, 1.0);',
@@ -268,7 +271,7 @@
     '  vec3 N = normalize(normalize(vN) + vec3((h - 0.5) * 1.1, 0.0));',
     '  float w = clamp((dot(N, uLight) + 0.55) / 1.55, 0.0, 1.0);',
     '  float form = clamp(dot(normalize(vN), uLight) * 0.5 + 0.5, 0.0, 1.0);',
-    '  vec3 col = vec3(0.93, 0.945, 0.942) * (0.66 + 0.2 * w) * mix(0.93, 1.0, edge) * (0.9 + 0.1 * h.x) * mix(0.8, 1.02, form);',
+    '  vec3 col = vec3(0.945, 0.935, 0.915) * (0.66 + 0.2 * w) * mix(0.93, 1.0, edge) * (0.9 + 0.1 * h.x) * mix(vec3(0.72, 0.77, 0.84), vec3(1.03, 1.02, 0.99), form);',
     '  o = vec4(col, 1.0);',
     '}'
   ].join('\n');
@@ -281,24 +284,86 @@
     '}'
   ].join('\n');
 
+  /* The place: the same morning sky and the same salt desert as the 3D world behind the
+     rest of the page, so the pour can dissolve into it. Painted once per screen size. */
+  var PLACE = { el: 17.5, sy: -0.60, hz: -0.165, hw: 0.12, sky: 0.2, turn: -12, sun: [-56, 27], paint: ['#3685da', '#9bcdf4', '#f2f1ea', '#ffe4bd'] };
+
+  var BACK_FS = [
+    '#version 300 es',
+    'precision highp float;',
+    'precision highp int;',
+    'uniform vec2 uViewport, uTan, uPitch, uEl, uTurn; uniform vec3 uEye, uHz, uSun, uP0, uP1, uP2, uP3; uniform float uSy;',
+    'out vec4 o;',
+    'float h12(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }',
+    'vec2 h22(vec2 p) { return vec2(h12(p), h12(p + 17.3)); }',
+    'float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h12(i), h12(i + vec2(1, 0)), f.x), mix(h12(i + vec2(0, 1)), h12(i + vec2(1, 1)), f.x), f.y); }',
+    'float fbm(vec2 p) { float s = 0., a = .5; for (int i = 0; i < 5; i++) { s += a * vn(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p + 7.3; a *= .5; } return s; }',
+    /* cracked plates: how far the nearest edge is, and which plate this is */
+    'vec2 cell(vec2 x) {',
+    '  vec2 i = floor(x), f = fract(x), mr = vec2(0.), mg = vec2(0.); float md = 8.;',
+    '  for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) { vec2 g = vec2(b, a), r = g + h22(i + g) * .92 + .04 - f; float d = dot(r, r); if (d < md) { md = d; mr = r; mg = g; } }',
+    '  md = 8.; float id = h12(i + mg + 3.1);',
+    '  for (int a = -2; a <= 2; a++) for (int b = -2; b <= 2; b++) { vec2 g = mg + vec2(b, a), r = g + h22(i + g) * .92 + .04 - f; if (dot(mr - r, mr - r) > 1e-5) md = min(md, dot(.5 * (mr + r), normalize(r - mr))); }',
+    '  return vec2(md, id);',
+    '}',
+    /* the height of the salt crust: crumbling ridges round uneven plates */
+    'float crust(vec2 p, out float ridge) {',
+    '  vec2 w = vec2(fbm(p * 1.1), fbm(p * 1.1 + 5.)) - .5; vec2 c = cell(p + w * .85), k = cell(p * 2.7 + w * 1.7 + 9.);',
+    '  float wide = .035 + .075 * fbm(p * 3.), broken = vn(p * 2.);',
+    '  ridge = clamp(exp(-pow(c.x / wide, 1.4)) * (.35 + .9 * broken) + .30 * exp(-pow(k.x / (wide * .8), 1.4)) * smoothstep(.35, .75, vn(p * 1.3 + 4.)), 0., 1.);',
+    '  float crumb = fbm(p * 14.); return ridge * (.7 + .6 * crumb) + smoothstep(0., .45, c.x) * .10 * (.4 + c.y) + crumb * .12 + vn(p * 46.) * .03;',
+    '}',
+    'float up(vec3 d) { return (d.y - uHz.x) / uHz.z; }',
+    'vec3 paint(vec3 d) {',
+    '  float h = up(d); vec3 c = mix(uP2, uP1, smoothstep(-.04, .40, h)); c = mix(c, uP0, smoothstep(.26, 1.02, h));',
+    '  float s = max(dot(normalize(d * vec3(1., .5, 1.)), normalize(uSun * vec3(1., .5, 1.))), 0.);',
+    '  return mix(c, uP3, clamp((pow(s, 4.) * .62 + pow(s, 22.) * .30) * smoothstep(1.15, -.05, h), 0., 1.));',
+    '}',
+    'void main() {',
+    '  vec2 uv = gl_FragCoord.xy / uViewport, n = uv * 2. - 1.;',
+    /* the sky, through the camera of the 3D world */
+    '  vec2 v = vec2(n.x * uTan.x, (n.y - uSy) * uTan.y); vec3 d = normalize(vec3(v.x, v.y * uEl.x - uEl.y, -v.y * uEl.y - uEl.x));',
+    '  d = vec3(d.x * uTurn.x + d.z * uTurn.y, d.y, -d.x * uTurn.y + d.z * uTurn.x);',
+    '  vec3 sky = paint(d); float h = up(d);',
+    '  vec2 q = d.xz / (max(h, 0.) * .5 + .16) * vec2(1.1, 2.6); float cl = smoothstep(.46, .86, fbm(q) * .75 + fbm(q * 3.1 + 5.) * .35) * smoothstep(.02, .34, h) * (1. - smoothstep(.7, 1.9, h)) * smoothstep(0., .075, d.y);',
+    '  sky = mix(sky, mix(uP2, vec3(1.), .30), cl * .50);',
+    /* the salt, through the camera of the pour */
+    '  vec2 t = n * uTan; vec3 g = normalize(vec3(t.x, t.y * uPitch.x - uPitch.y, -t.y * uPitch.y - uPitch.x));',
+    '  float far = uEye.y / max(-g.y, .02); vec2 p = (uEye + g * far).xz * 2.15 + vec2(3.7, 1.9); float px = far * uTan.y * 2. / uViewport.y * 2.15;',
+    '  float r0, r1, e = max(.012, px * 1.5), a0 = crust(p, r0), ax = crust(p + vec2(e, 0.), r1), ay = crust(p + vec2(0., e), r1);',
+    '  vec2 slope = clamp(vec2(a0 - ax, a0 - ay) / e * .16, -1.4, 1.4) * (1. - smoothstep(8., 13., far) * .75);',
+    '  vec3 N = normalize(vec3(slope.x, 1., slope.y)); float lit = max(dot(N, uSun), 0.) / uSun.y;',
+    '  float wet = smoothstep(.40, .62, fbm(p * .33 + 2.7)) * (1. - .6 * smoothstep(.3, .9, r0));',
+    '  vec3 c = mix(vec3(.765, .785, .800), vec3(.925, .912, .885), smoothstep(.05, .85, r0 * .75 + a0 * .30)) * mix(.80, 1.02, clamp(lit * .5, 0., 1.));',
+    '  vec3 rf = paint(normalize(vec3(d.x, uHz.x + .30 - d.y * .20, d.z))); c = mix(c, rf * vec3(.90, .90, .88), wet * .34);',
+    '  float air = smoothstep(uHz.x - uHz.y * 1.5, uHz.x + .004, d.y); c = mix(c, sky, air);',
+    '  float vg = dot((uv - .5) * vec2(1.1, 1.), (uv - .5) * vec2(1.1, 1.)); c *= 1. - .12 * smoothstep(.12, .62, vg);',
+    '  o = vec4(c + (h12(gl_FragCoord.xy) - .5) * (1.6 / 255.), 1.);',
+    '}'
+  ].join('\n');
+
+  /* every picture: the place, with the company's name standing in its sky */
   var BG_FS = [
     '#version 300 es',
     'precision highp float;',
     'precision highp int;',
-    'uniform vec2 uViewport; uniform float uFloorY;',
+    'uniform sampler2D uBack, uText; uniform vec2 uViewport; uniform float uShow, uShift, uFade; uniform vec3 uInk, uFoot, uP3; uniform vec2 uRow[3];',
     'out vec4 o;',
+    'float h12(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }',
+    'float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h12(i), h12(i + vec2(1, 0)), f.x), mix(h12(i + vec2(0, 1)), h12(i + vec2(1, 1)), f.x), f.y); }',
     'void main() {',
-    '  vec2 uv = gl_FragCoord.xy / uViewport;',
-    '  float y = 1.0 - uv.y;',
-    '  float asp = uViewport.x / uViewport.y;',
-    '  vec3 c = mix(vec3(0.958, 0.966, 0.962), vec3(0.934, 0.946, 0.938), smoothstep(0.0, 0.55, y));',
-    '  c = mix(c, vec3(0.893, 0.912, 0.902), smoothstep(0.5, uFloorY, y));',
-    '  c = mix(c, vec3(0.905, 0.921, 0.913), smoothstep(uFloorY, 1.0, y));',
-    '  vec2 d = vec2((uv.x - 0.24) * asp, y - 0.08);',
-    '  c += vec3(0.045, 0.043, 0.04) * exp(-dot(d, d) * 2.4);',
-    '  vec2 v = vec2((uv.x - 0.5) * asp, y - 0.5);',
-    '  c *= 1.0 - 0.055 * dot(v, v);',
-    '  o = vec4(c, 1.0);',
+    '  vec2 q = gl_FragCoord.xy / uViewport; vec3 c = texture(uBack, q).rgb; vec2 k = q - vec2(0., uShift);',
+    '  if (uFade > .003 && uShow > .001 && k.y > 0. && k.y < 1.) {',
+    '    vec4 t = texture(uText, k);',
+    '    if (t.a > .004) {',
+    /*     the letters come up like sunrise: light sweeps through them from below, left to right */
+    '      float s = smoothstep(0., .35, uShow * 1.45 - (t.r * .55 + .12 * vn(q * vec2(9., 5.))) - .02), u = 1.;',
+    '      for (int i = 0; i < 3; i++) if (k.y > uRow[i].x - .34 * (uRow[i].y - uRow[i].x) && k.y < uRow[i].y + .09 * (uRow[i].y - uRow[i].x)) u = (k.y - uRow[i].x) / (uRow[i].y - uRow[i].x);',
+    '      vec3 l = mix(uFoot, uInk, smoothstep(-.1, 1., u)); l = mix(l, uP3, s * (1. - s) * 2.8);',
+    '      c = mix(c, l, t.a * s * uFade);',
+    '    }',
+    '  }',
+    '  o = vec4(c, 1.);',
     '}'
   ].join('\n');
 
@@ -494,6 +559,7 @@
 
     var grain = program(gl, GRAIN_VS, GRAIN_FS);
     var core = program(gl, CORE_VS, CORE_FS);
+    var back = program(gl, BG_VS, BACK_FS);
     var bg = program(gl, BG_VS, BG_FS);
     var shadow = program(gl, SHADOW_VS, SHADOW_FS);
     var msaa = gl.getParameter(gl.SAMPLES) > 0;
@@ -596,35 +662,46 @@
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     gl.bindVertexArray(null);
     var bgVAO = gl.createVertexArray();
+    function plainTex() {
+      var t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+      [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(function (q) { gl.texParameteri(gl.TEXTURE_2D, q[0], q[1]); });
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); return t;
+    }
+    var backTex = plainTex(), textTex = plainTex(), backFB = gl.createFramebuffer();
+    var name = { show: 0, shift: 0, fade: 1, rows: new Float32Array([9, 10, 9, 10, 9, 10]), ink: [0, 0, 0], foot: [0, 0, 0], key: '' };
+    function rgb(hex) { return [1, 3, 5].map(function (i) { return parseInt(hex.slice(i, i + 2), 16) / 255; }); }
+    var PAINT = PLACE.paint.map(rgb);
+    var SUN = (function () { var a = PLACE.sun[0] * DEG, e = PLACE.sun[1] * DEG; return [Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)]; })();
 
     /* ---- camera, light and timing ------------------------------------------ */
     var W = 1, Hpx = 1, dpr = 1, maxDpr = Math.min(1.5, window.devicePixelRatio || 1);
-    var proj, view, focus = 6, cocPx = 50, floorY = 0.86, lightV, fillV, yTop = 2.5;
+    var proj, view, focus = 6, cocPx = 50, lightV, fillV, yTop = 2.5;
     var lightW = [-0.62, 0.72, 0.5], fillW = [0.85, 0.15, 0.45];
     var shadowDir = (function () { var x = -lightW[0], z = -lightW[2] * 0.6, l = Math.hypot(x, z); return [x / l, 0, z / l]; })();
     var t0 = performance.now();
     function now() { return (performance.now() - t0) / 1000 + 10; }
-    var framing = 0.34;
+    var framing = 0.34, seat = null, eyeNow = [0, 2, 6];
 
     function camera() {
       var aspect = W / Hpx;
+      var footAt = seat ? seat.foot : 0.9, crownAt = seat ? seat.crown : 0.54, share = seat ? seat.fill : framing;
       var fov = 19 * DEG;
       var elev = 13 * DEG;
       var tanX = Math.tan(fov / 2) * aspect;
       /* size the final heap: about 62% of the width, or the height share asked for */
       var dist = R / ((aspect < 1 ? 0.84 : 0.56) * tanX);   /* portrait screens: a wider heap */
-      var distH = (H * 1.18) / (framing * 2 * Math.tan(fov / 2));
+      var distH = (H * 1.18) / (share * 2 * Math.tan(fov / 2));
       dist = Math.max(dist, distH);
       var target = [0, H * 0.42, 0];
       function place() {
         for (var it = 0; it < 3; it++) {
-          var eye = [0, target[1] + Math.sin(elev) * dist, Math.cos(elev) * dist];
+          var eye = eyeNow = [0, target[1] + Math.sin(elev) * dist, Math.cos(elev) * dist];
           proj = perspective(fov, aspect, 0.4, 40);
           view = lookAt(eye, target, [0, 1, 0]);
           var c = mulVec(view, 0, 0, R);
           var cc = mulVec(proj, c[0], c[1], c[2]);
           var sy = 0.5 - (cc[1] / cc[3]) * 0.5;    /* screen y of the heap's front foot, 0 top */
-          target[1] -= (sy - 0.9) * 2 * Math.tan(fov / 2) * dist;
+          target[1] -= (sy - footAt) * 2 * Math.tan(fov / 2) * dist;
         }
       }
       function crownY() {
@@ -634,15 +711,12 @@
       }
       place();
       /* keep the finished crown below the middle of the screen, clear of the headline and buttons */
-      for (var guard = 0; guard < 12 && crownY() < 0.54; guard++) { dist *= 1.05; place(); }
+      for (var guard = 0; guard < 12 && crownY() < crownAt; guard++) { dist *= 1.05; place(); }
       var fc = mulVec(view, 0, H * 0.3, R * 0.62);
       focus = -fc[2];
       cocPx = 62 * (Hpx / 900);
       lightV = rotVec(view, lightW[0], lightW[1], lightW[2]);
       fillV = rotVec(view, fillW[0], fillW[1], fillW[2]);
-      var foot = mulVec(view, 0, 0, R);
-      var fp = mulVec(proj, foot[0], foot[1], foot[2]);
-      floorY = 0.5 - (fp[1] / fp[3]) * 0.5;
       /* the height that sits just above the top of the screen, for the stream */
       var ct = mulVec(view, 0, 0, 0);
       var z = -ct[2];
@@ -657,6 +731,27 @@
       canvas.height = Math.round(Hpx * dpr);
       gl.viewport(0, 0, canvas.width, canvas.height);
       camera();
+      paintPlace();
+    }
+    /* the sky and the salt only change with the size of the screen: paint them once */
+    function paintPlace() {
+      var u = back.u, th = Math.tan(19 * DEG / 2), t = PLACE.turn * DEG, L = look();
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, backTex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, canvas.width, canvas.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, backFB); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, backTex, 0);
+      gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.useProgram(back.p); gl.bindVertexArray(bgVAO);
+      gl.uniform2f(u.uViewport, canvas.width, canvas.height); gl.uniform2f(u.uTan, th * W / Hpx, th); gl.uniform2f(u.uPitch, Math.cos(13 * DEG), Math.sin(13 * DEG));
+      gl.uniform2f(u.uEl, Math.cos(L.el * DEG), Math.sin(L.el * DEG)); gl.uniform1f(u.uSy, L.sy); gl.uniform2f(u.uTurn, Math.cos(t), Math.sin(t)); gl.uniform3fv(u.uEye, eyeNow);
+      gl.uniform3f(u.uHz, L.hz, L.hw, L.sky); gl.uniform3fv(u.uSun, SUN); PAINT.forEach(function (c, i) { gl.uniform3fv(u['uP' + i], c); });
+      gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindVertexArray(null); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    }
+    /* the same view for the camera of the 3D world: the foot of the heap in the same place, seen
+       from the same height. unit: how large the heap of the 3D world is, compared with this one. */
+    function look() {
+      var c = mulVec(view, 0, 0, 0), q = mulVec(proj, c[0], c[1], c[2]), el = Math.atan2(eyeNow[1], eyeNow[2]) / DEG, sy = q[1] / q[3];
+      /* the horizon keeps its height in the picture, whatever the angle */
+      var y = Math.atan((0.16 - sy) * Math.tan(19 * DEG / 2)) / DEG;
+      return { el: el, sy: sy, dist: Math.hypot(eyeNow[1], eyeNow[2]), fov: 19, hz: Math.sin((y - el) * DEG), hw: PLACE.hw, sky: PLACE.sky, turn: PLACE.turn };
     }
 
     var kHeap = 0, kScat = 0, fadeHeapHi = 0, fadeScatHi = 0, fadeUntil = 0, busyUntil = 0;
@@ -801,12 +896,17 @@
       gl.clearDepth(1);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
-      /* 1. the studio backdrop */
+      /* 1. the sky, the salt and the name */
       gl.disable(gl.DEPTH_TEST);
       gl.disable(gl.BLEND);
       gl.useProgram(bg.p);
       gl.uniform2f(bg.u.uViewport, canvas.width, canvas.height);
-      gl.uniform1f(bg.u.uFloorY, floorY);
+      gl.uniform1i(bg.u.uBack, 1); gl.uniform1i(bg.u.uText, 2);
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, backTex);
+      gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, textTex);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.uniform1f(bg.u.uShow, name.show); gl.uniform1f(bg.u.uShift, name.shift); gl.uniform1f(bg.u.uFade, name.fade);
+      gl.uniform2fv(bg.u.uRow, name.rows); gl.uniform3fv(bg.u.uInk, name.ink); gl.uniform3fv(bg.u.uFoot, name.foot); gl.uniform3fv(bg.u.uP3, PAINT[3]);
       gl.bindVertexArray(bgVAO);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
 
@@ -899,6 +999,26 @@
     return {
       kind: 'webgl',
       resize: resize,
+      look: look,
+      /** One-screen pages: where the foot and the crown of the heap may stand (0 top, 1 bottom). */
+      seat: function (s) { seat = s; },
+      /** Draw a few more pictures, for example after the screen changed its size. */
+      wake: function () { busyUntil = Math.max(busyUntil, now() + 0.2); },
+      /** The company's name in the sky: letters measured on the page by GG.stage.letters. */
+      letters: function (t, w, h, ink, foot) {
+        var c = document.createElement('canvas'), g = c.getContext('2d'), k = Math.min(2, window.devicePixelRatio || 1);
+        var x0 = Math.min.apply(null, t.glyphs.map(function (a) { return a.x; })), x1 = Math.max.apply(null, t.glyphs.map(function (a) { return a.x; })) + 1;
+        c.width = Math.round(w * k); c.height = Math.round(h * k); g.setTransform(k, 0, 0, k, 0, 0); g.font = t.font; g.textBaseline = 'alphabetic';
+        /* red holds how late each letter arrives: 0 at the left, 1 at the right */
+        var gr = g.createLinearGradient(x0, 0, x1, 0); gr.addColorStop(0, 'rgb(0,0,0)'); gr.addColorStop(1, 'rgb(255,0,0)'); g.fillStyle = gr;
+        t.glyphs.forEach(function (a) { g.fillText(a.ch, a.x, a.y); });
+        for (var i = 0; i < 3; i++) { var l = t.lines[i]; name.rows[i * 2] = l ? 1 - l.y / h : 9; name.rows[i * 2 + 1] = l ? 1 - (l.y - l.cap) / h : 10; }
+        name.ink = ink.map(function (v) { return v / 255; }); name.foot = foot.map(function (v) { return v / 255; });
+        gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, textTex); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.activeTexture(gl.TEXTURE0);
+      },
+      /** show: how far the letters have come up. shift: how far they moved up, in screen heights. */
+      sky: function (show, shift, fade) { name.show = show; name.shift = shift; name.fade = fade; },
       frame: function (v, flow, dt) {
         if (lost) return;
         var tNow = now();

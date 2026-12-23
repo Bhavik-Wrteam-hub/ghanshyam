@@ -235,6 +235,24 @@
     });
   };
 
+  /* ---- Drill cores: what a material becomes, one core per industry ----------------- */
+  GG.useImg = function (it, sizes) {
+    var n = 'assets/img/uses/' + (it.object || it.icon);
+    return GG.h('img', { src: n + '-740.webp', srcset: n + '-370.webp 370w, ' + n + '-740.webp 740w', sizes: sizes || '(max-width: 700px) 44vw, 260px', width: 740, height: 1000, alt: '', loading: 'lazy', decoding: 'async' });
+  };
+  GG.cores = function (items) {
+    return GG.h('ul', { class: 'cores', role: 'list', 'data-n': items.length, style: { '--n': items.length } }, items.map(function (it, i) {
+      return GG.h('li', { class: 'core', style: { '--i': i } }, GG.h('span', { class: 'core__label', text: it.label }), GG.h('span', { class: 'core__well', 'aria-hidden': 'true' }, GG.useImg(it)));
+    }));
+  };
+  /* the cores wait underground until the section is on screen */
+  GG.coresRise = function (root, stage) {
+    if (!('IntersectionObserver' in window) || GG.reduced()) return;
+    root.classList.add('is-under');
+    var io = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { root.classList.remove('is-under'); io.disconnect(); } }, { rootMargin: '0px 0px -22% 0px' });
+    io.observe(stage);
+  };
+
   /* ---- Numbers ---------------------------------------------------------------- */
   GG.num = function (n) {
     var x = Number(String(n).replace(/,/g, ''));

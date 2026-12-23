@@ -12,6 +12,7 @@ import { makeSalt } from './salt.js';
 import { makeLife } from './life.js';
 import { makeGlobe } from './globe.js';
 import { makeColumn } from './column.js';
+import { makeSieve } from './sieve.js';
 import { FIFTH, ORDER, RAD, SALT, V, clamp, damp, ease, hex, lerp, smooth } from './util.js';
 
 /* where each company's label hangs, in its slice's own space (Blender axes) */
@@ -86,11 +87,13 @@ export function create(canvas, opts = {}) {
   const v = new Vector3(), v4 = new Vector4();
   Object.assign(world, {
     resize, afterHooks: [], idleHooks: [],
-    /** Make one of the smaller scenes: open('globe', places) or open('column', layers). */
-    open(name, data) { return extra[name] ||= name === 'globe' ? makeGlobe(data) : makeColumn(data); },
+    /** Make one of the smaller scenes: open('globe', places), open('column', layers) or open('sieve', { labels }). */
+    open(name, data) { return extra[name] ||= name === 'globe' ? makeGlobe(data) : name === 'sieve' ? makeSieve({ small, ...data }) : makeColumn(data); },
     start() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop); } }, stop() { cancelAnimationFrame(raf); raf = 0; }, setSeen(x) { seen = x; }, get seen() { return seen; },
     /** Draw one still picture (tests, posters). */
     still(t = 0, steps = 1) { for (let i = 0; i < steps; i++) { for (const f of world.frameHooks) f(world, 1 / 60, 0); draw(1 / 60); } if (t) { world.time = t; draw(.001); } },
+    /** Draw a land once, unseen, so its first real picture does not stutter. */
+    warm(i) { const v = world.views, g = want.grow[i]; if (!island.slices[i].ready) return; want.grow[i] = 1; world.snap = true; world.views = [{ name: 'island', y0: 0, y1: 1e5 }]; draw(.001); want.grow[i] = g; world.views = v; world.snap = true; },
     point(x, y, inside = true) { ptr.x = clamp(x / W * 2 - 1, -1, 1); ptr.y = clamp(y / H * 2 - 1, -1, 1); ptr.inside = inside; },
     unpoint() { ptr.x = ptr.y = 0; ptr.inside = false; },
     /** Which slice lies under a point of the page (or -1). */

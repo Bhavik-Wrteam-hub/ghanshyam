@@ -73,29 +73,7 @@
     }
   };
 
-  /* ---- The headline is drawn inside the 3D picture, so the island can stand in
-     front of it. Here each letter's place is read from the real heading. ---------- */
-  var drawn = '';
-  function headline() {
-    var w = S.world; if (!w || !parts.title) return;
-    var cs = getComputedStyle(parts.title), fs = parseFloat(cs.fontSize), base = parts.hero.getBoundingClientRect(), key = [S.W, S.H, fs, document.fonts && document.fonts.check(cs.fontWeight + ' ' + fs + 'px "Mona Sans"')].join();
-    if (key === drawn) return; drawn = key;
-    var pct = parseFloat(cs.fontStretch) || 100, stretch = pct >= 118 ? 'expanded' : pct >= 106 ? 'semi-expanded' : pct >= 94 ? 'normal' : pct >= 81 ? 'semi-condensed' : 'condensed';
-    var font = stretch + ' ' + cs.fontWeight + ' ' + fs + 'px "Mona Sans", sans-serif', g = document.createElement('canvas').getContext('2d'); g.font = font;
-    var m = g.measureText('Hg'), A = m.fontBoundingBoxAscent, D = m.fontBoundingBoxDescent, glyphs = [], rows = [], range = document.createRange();
-    parts.title.querySelectorAll('.hero__line').forEach(function (el) {
-      var n = el.firstChild, box = null;
-      for (var i = 0; i < n.length; i++) {
-        var ch = n.data[i]; if (!ch.trim()) continue; range.setStart(n, i); range.setEnd(n, i + 1); var r = range.getBoundingClientRect();
-        var y = r.top - base.top + (r.height - (A + D)) / 2 + A; if (!box || Math.abs(box.y - y) > 2) { box = { y: y, cap: fs * .73 }; rows.push(box); }
-        glyphs.push({ ch: ch, x: r.left, y: y });
-      }
-    });
-    if (!glyphs.length) return;
-    w.headline.draw(S.W, S.H, Math.min(2, devicePixelRatio || 1), font, glyphs, rows.slice(0, 3));
-    w.headline.u.uInk.value = w.rgb('#0a2730'); w.headline.u.uFoot.value = w.rgb('#0c4d43');
-    document.documentElement.classList.add('has-title');
-  }
+  function headline() { S.sky(parts.title, parts.hero, Array.prototype.slice.call(parts.title.querySelectorAll('.hero__line')), '#0a2730', '#0c4d43'); }
 
   /* ---- Every picture: the names over the land, the slice under the pointer, the spin --- */
   var spot = {}, drag = null, spin = 0, push = 0, over = -1, wide = null, seen = 0;
@@ -119,7 +97,7 @@
     /* what the menu stands on */
     S.tone = tone();
   }
-  function tone() { var w = S.windows[0], i = Math.round(w.at || 0), L = w.line; return L && L[i] ? L[i].st.tone : 'light'; }
+  function tone() { return S.toneOf(S.windows[0]); }
 
   function handle() {
     var pin = parts.pin, x0 = 0, moved = 0;
@@ -146,10 +124,6 @@
   /* ---- The camera's stops ------------------------------------------------------------------
      shot: az (degrees round the island), el (degrees above it), w and h (what must fit in the
      picture), sx and sy (where it sits: -1 to 1), hz hw sky (the horizon). tall: phones. */
-  var D = Math.PI / 180;
-  function at(i, out, side, y) { var a = i * 72 * D; return { x: Math.sin(a) * out + Math.cos(a) * side, y: y, z: Math.cos(a) * out - Math.sin(a) * side }; }
-  function slot(i, v) { var a = [0, 0, 0, 0, 0]; a[i] = v; return a; }
-  function near(i, o) { return Object.assign({ az: i * 72 + (o.turn || 0) }, at(i, o.out, o.side || 0, o.y), o.shot); }
   function stops(root) {
     var q = function (s) { return root.querySelector(s); };
     var hero = { shot: { az: -2, el: 22, w: 34, h: 14, y: 1.6, sx: .055, sy: -.17, hz: -.27, hw: .14, sky: .24 }, tall: { w: 21.2, h: 14, sx: 0, el: 27, sy: .13, hz: -.24, sky: .22, y: 1 }, mood: 'dawn', title: 1 };
@@ -166,8 +140,8 @@
       { mood: 'sunrise', haze: .9, hazeCol: [253, 243, 220], tone: 'light', s: { out: 7.6, side: 0, y: .9, turn: 5, shot: { el: 13, w: 16.4, h: 9.6, sx: .33, sy: -.10, hz: -.09, hw: .12, sky: .22 } } }
     ];
     looks.forEach(function (l, i) {
-      var shot = near(i, l.s), tall = { w: 12.8, h: 9, sx: 0, sy: .50, el: 17, hz: -.14, sky: .2 };
-      list.push({ el: q('#world-' + S.ORDER[i]), a: 0, v: .12, hold: .62, state: { shot: shot, tall: tall, mood: l.mood, slide: slot(i, 2.1), haze: l.haze, hazeTall: .94, hazeCol: l.hazeCol, tone: l.tone } });
+      var shot = S.near(i, l.s), tall = { w: 12.8, h: 9, sx: 0, sy: .50, el: 17, hz: -.14, sky: .2 };
+      list.push({ el: q('#world-' + S.ORDER[i]), a: 0, v: .12, hold: .62, state: { shot: shot, tall: tall, mood: l.mood, slide: S.slot(i, 2.1), haze: l.haze, hazeTall: .94, hazeCol: l.hazeCol, tone: l.tone } });
     });
     return list;
   }

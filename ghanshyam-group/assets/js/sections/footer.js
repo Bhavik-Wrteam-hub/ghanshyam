@@ -54,13 +54,18 @@
       if (!GG.reduced()) document.body.appendChild(btn);
     },
     init: function (root) {
-      var dlg = document.getElementById('privacy');
+      var dlg = document.getElementById('privacy'), btn = document.querySelector('.fab--move');
       root.addEventListener('click', function (e) { if (e.target.closest('[data-open-privacy]') && dlg && dlg.showModal) dlg.showModal(); });
       var win = root.querySelector('.night'), id = GG.page.company ? S.ORDER.indexOf(GG.page.company.id) : -1, az = id < 0 ? 20 : id * 72;
       var far = { az: az, el: 16, w: 46, h: 24, y: 1.2, sx: 0, sy: -.36, hz: -.20, hw: .10, sky: .17 }, a = id * 72 * Math.PI / 180;
-      if (id >= 0) far = Object.assign(far, { w: 30, h: 17, x: Math.sin(a) * 6.4, z: Math.cos(a) * 6.4 });
+      if (id >= 0) far = Object.assign(far, { w: 25, h: 15, x: Math.sin(a) * 6.4, z: Math.cos(a) * 6.4 });
       function look(turn, el) { return { shot: Object.assign({}, far, { az: az + turn, el: el, hz: -Math.sin(el * Math.PI / 180) + .07 }), tall: { w: id < 0 ? 27 : 19, h: 20, sy: -.26 }, mood: 'night', tone: 'dark', birds: false }; }
       S.window(win, { scene: 'island', tone: function () { return 'dark'; }, stops: [{ el: win, a: 0, v: 1, state: look(-26, 24) }, { el: win, a: 1, v: 1, state: look(6, 13) }] });
+      /* the stop button is there only while something on the screen moves by itself */
+      if (!btn || !('IntersectionObserver' in window)) return;
+      var seen = new Set(), io = new IntersectionObserver(function (list) { list.forEach(function (e) { if (e.isIntersecting) seen.add(e.target); else seen.delete(e.target); }); btn.classList.toggle('is-off', !seen.size); });
+      S.windows.forEach(function (w) { io.observe(w.el); });
+      if (!matchMedia('(max-width: 720px)').matches) document.querySelectorAll('video[data-src]').forEach(function (v) { io.observe(v); });
     }
   };
 

@@ -120,15 +120,6 @@
      same ground. Choosing another company sends the cores down and brings up new
      ones. Pictures: assets/img/uses (made by tools/world/blender/objects.py).
      ========================================================================== */
-  GG.useImg = function (it, sizes) {
-    var n = 'assets/img/uses/' + (it.object || it.icon);
-    return h('img', { src: n + '-740.webp', srcset: n + '-370.webp 370w, ' + n + '-740.webp 740w', sizes: sizes || '(max-width: 700px) 44vw, 260px', width: 740, height: 1000, alt: '', loading: 'lazy', decoding: 'async' });
-  };
-  GG.cores = function (items) {
-    return h('ul', { class: 'cores', role: 'list', 'data-n': items.length, style: { '--n': items.length } }, items.map(function (it, i) {
-      return h('li', { class: 'core', style: { '--i': i } }, h('span', { class: 'core__label', text: it.label }), h('span', { class: 'core__well', 'aria-hidden': 'true' }, GG.useImg(it)));
-    }));
-  };
   GG.sections.apps = {
     render: function (root, C) {
       var a = C.apps, cos = GG.companies();
@@ -155,12 +146,7 @@
           void panels[now].offsetWidth; panels[now].classList.add('is-on');
         }, GG.reduced() ? 0 : 260);
       });
-      /* the first cores wait underground until the section is on screen */
-      if ('IntersectionObserver' in window && !GG.reduced()) {
-        var stage = panels[0].querySelector('.cores'); root.classList.add('is-under');
-        var io = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { root.classList.remove('is-under'); io.disconnect(); } }, { rootMargin: '0px 0px -22% 0px' });
-        io.observe(stage);
-      }
+      GG.coresRise(root, panels[0].querySelector('.cores'));
     }
   };
 
