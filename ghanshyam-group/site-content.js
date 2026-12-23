@@ -1102,7 +1102,9 @@ window.SITE_CONTENT = {
   },
 
   /* ==========================================================================
-     INFRASTRUCTURE (silica page; the plant map: x and y are % positions)
+     INFRASTRUCTURE (silica page; the plant at night. The seven places stand in
+     this order on the 3D land, see PLACES in sections/infrastructure.js. x, y
+     and image belonged to the earlier drawn plan and are not shown any more)
      ========================================================================== */
   infrastructure: {
     kicker: "Infrastructure",

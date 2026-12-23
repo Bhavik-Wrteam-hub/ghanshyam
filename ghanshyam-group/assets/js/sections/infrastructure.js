@@ -91,6 +91,8 @@
       /* ---- The two pictures: the whole plant at night, and sunrise ------------------------- */
       var night = S.HOUR.night, dawn = S.HOUR.sunrise;
       w = S.window(win, {
+        /* without 3D every place lies open under its name, so the names are words, not buttons */
+        flat: function () { if (at >= 0) pick(-1); rows.forEach(function (r) { var b = r.firstChild; if (b.tagName === 'BUTTON') b.replaceWith(GG.h('span', { class: b.className, text: b.textContent })); }); },
         scene: 'island', tone: function () { return S.toneOf(w); },
         stops: [
           { el: win, a: 0, v: 0, hold: .55, state: { shot: shot(WHOLE), tall: tall(WHOLE, .84), mood: 'night', haze: .82, hazeTall: .94, hazeTo: 52, hazeCol: night.hazeCol, tone: 'dark', birds: 0 } },

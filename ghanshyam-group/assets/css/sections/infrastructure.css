@@ -74,3 +74,20 @@
   .plant__stat dd { font-size: clamp(2.4rem, 12.5vw, 5.4rem); }
 }
 @media (prefers-reduced-motion: reduce) { .spot__name, .spot::before, .place__more, .plant__stat { transition: none !important; } }
+
+/* ---- Without 3D: a still of the plant at night, and every place with its words ------------------------------ */
+.no-3d .plant__win { background: linear-gradient(rgba(7, 27, 40, 0) 60svh, #071b28 98svh), #071b28 url("../../img/world/works.webp") right top / auto 100svh no-repeat; }
+.no-3d :is(.plant__look, .plant__pin) { position: relative; height: auto; min-height: 0; overflow: visible; }
+.no-3d :is(.plant__spots, .plant__dawn, .places__hint) { display: none; }
+.no-3d .plant__in { height: auto; padding-block: var(--section-y) 3rem; }
+.no-3d .plant__stats { position: relative; padding-block: 1rem var(--section-y); color: #fff; }
+.no-3d .plant__stat { opacity: 1; visibility: visible; transform: none; }
+.no-3d .place__more { display: block; visibility: visible; }
+.no-3d .place__name { min-height: 0; color: #fff; pointer-events: none; }
+@media (max-aspect-ratio: 82/100) {
+  .no-3d .plant__win { background: linear-gradient(rgba(7, 27, 40, 0) 60vw, #071b28 112vw), #071b28 url("../../img/world/works-tall.webp") center top / 100% auto no-repeat; }
+  .no-3d .plant__in { padding-top: 116vw; }
+  .no-3d .places { padding-bottom: 0; }
+  .no-3d .places__list { display: grid; margin: 0; padding: 0; overflow: visible; }
+  .no-3d .place__more { position: static; height: auto; opacity: 1; }
+}

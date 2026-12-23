@@ -190,3 +190,36 @@
 }
 @media (prefers-reduced-motion: reduce) { .tour__head, .tstep, .flag__name span, .prism__turn { transition: none !important; } }
 @media (max-width: 600px) { :is(.dhero, .pour) .crumbs li:first-child, :is(.dhero, .pour) .crumbs li:nth-child(2)::before { display: none; } }
+
+/* ---- Without 3D: still pictures of the same land, and the walk as a plain list ------------------------------- */
+.no-3d .land { background: var(--salt); }
+.no-3d .land.is-dark { background: rgb(var(--corner)); }
+.no-3d .dhero { background: center bottom / cover no-repeat; }
+.no-3d .dhero__pin { cursor: auto; }
+.no-3d [data-company="kaolin"] .dhero { background-image: url("../../img/world/kaolin-hero.webp"); }
+.no-3d [data-company="minerals"] .dhero { background-image: url("../../img/world/minerals-hero.webp"); }
+.no-3d [data-company="processors"] .dhero { background-image: url("../../img/world/processors-hero.webp"); }
+.no-3d [data-company="farm"] .dhero { background-image: url("../../img/world/farm-hero.webp"); }
+.no-3d .land .doverview { height: auto; }
+.no-3d .dov__pin { position: relative; height: auto; min-height: 0; padding-block: var(--section-y); background: right var(--gutter) center / min(44vw, 720px) auto no-repeat; }
+.no-3d [data-company="silica"] .dov__pin { background-image: url("../../img/land/silica-960.webp"); }
+.no-3d [data-company="kaolin"] .dov__pin { background-image: url("../../img/land/kaolin-960.webp"); }
+.no-3d [data-company="minerals"] .dov__pin { background-image: url("../../img/land/minerals-960.webp"); }
+.no-3d [data-company="processors"] .dov__pin { background-image: url("../../img/land/processors-960.webp"); }
+.no-3d [data-company="farm"] .dov__pin { background-image: url("../../img/land/farm-960.webp"); }
+.no-3d .tour { background: var(--salt-2); }
+.no-3d .tour__win, .no-3d .tour__pin { position: relative; height: auto; min-height: 0; overflow: visible; }
+.no-3d :is(.tour__flags, .tour__at) { display: none; }
+.no-3d .tour__in { height: auto; padding-block: var(--section-y); }
+.no-3d :is(.tour__head, .tour__steps) { position: static; width: auto; max-width: none; transform: none; }
+.no-3d .tour__steps { grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 3rem clamp(1.4rem, 3vw, 3.4rem); padding-top: 3.4rem; }
+.no-3d .tstep { grid-area: auto; align-self: start; align-content: start; opacity: 1; transform: none; }
+.no-3d .tstep__media { display: block; width: 100%; }
+.no-3d .tstep__name { font-size: clamp(1.9rem, 2.8vw, 2.9rem); }
+@media (max-aspect-ratio: 82/100) {
+  .no-3d [data-company="kaolin"] .dhero { background-image: url("../../img/world/kaolin-hero-tall.webp"); }
+  .no-3d [data-company="minerals"] .dhero { background-image: url("../../img/world/minerals-hero-tall.webp"); }
+  .no-3d [data-company="processors"] .dhero { background-image: url("../../img/world/processors-hero-tall.webp"); }
+  .no-3d [data-company="farm"] .dhero { background-image: url("../../img/world/farm-hero-tall.webp"); }
+  .no-3d .dov__pin { padding-block: calc(66vw + 2rem) 3.4rem; background-position: center 1.4rem; background-size: min(88vw, 560px) auto; }
+}

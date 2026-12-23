@@ -98,6 +98,7 @@
       addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
       function put(el, i, o, s) { s.spot(i, o.W, o.H, out); el.style.transform = 'translate(' + out.x.toFixed(1) + 'px,' + (out.y - o.a).toFixed(1) + 'px)'; el.style.opacity = (out.a * shown).toFixed(2); }
       S.window(win, {
+        solid: true,
         scene: 'globe', tone: function () { return 'dark'; },
         open: function (world) { world.open('globe', known); },
         frame: function (o) {

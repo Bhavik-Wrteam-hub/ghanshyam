@@ -106,7 +106,7 @@
         var win = el && GG.stage && GG.stage.windows.filter(function (w) { if (w.el === el) return true; if (!el.contains(w.el)) return false; var b = w.el.getBoundingClientRect(); return b.top <= line && b.bottom > line; })[0];
         var dark = win && win.tone && document.documentElement.classList.contains('no-3d') === false ? win.tone() === 'dark' : !!(el && el.classList.contains('on-dark'));
         root.classList.toggle('on-dark', dark);
-        root.classList.toggle('is-solid', !!el && !win && !el.hasAttribute('data-clear'));   /* data-clear: a picture that fills the screen */
+        root.classList.toggle('is-solid', !!el && (!win || !!win.solid) && !el.hasAttribute('data-clear'));   /* data-clear: a picture that fills the screen */
         var open = root.classList.contains('biz-open') || root.classList.contains('menu-open') || root.contains(document.activeElement) && document.activeElement.matches(':focus-visible');
         if (Math.abs(y - last) > 6) { root.classList.toggle('is-away', y > last && y > innerHeight * .7 && !open); last = y; }
       }

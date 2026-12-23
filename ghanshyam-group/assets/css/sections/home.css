@@ -75,8 +75,8 @@
 
 /* ---- Group strength ----------------------------------------------------------------------------------- */
 .strength { position: relative; color: var(--on-night); }
-.strength__win { position: relative; height: calc(100svh + var(--n) * 58svh); }
-.strength__at { position: absolute; left: 0; width: 1px; height: 1px; top: calc(var(--i) * 58svh + 24svh); }
+.strength__win { position: relative; height: calc(100svh + var(--n) * 46svh); }
+.strength__at { position: absolute; left: 0; width: 1px; height: 1px; top: calc(var(--i) * 46svh + 20svh); }
 .strength__pin { position: sticky; top: 0; height: 100svh; min-height: 560px; display: flex; align-items: center; overflow: hidden; background: linear-gradient(90deg, rgba(5, 21, 31, .86), rgba(5, 21, 31, .62) 34%, transparent 62%); }
 .strength .section-head { max-width: min(38rem, 46vw); gap: 1rem; }
 .strength .section-head .h2 { font-size: clamp(2.1rem, 4.5vw, 4.5rem); }

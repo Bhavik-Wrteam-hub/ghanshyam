@@ -1,6 +1,6 @@
-/* Brand guidelines page: draws every lockup with the website's own logo
-   builder, lists the logo files, shows colour swatches read live from
-   tokens.css (with contrast), and the icon set. */
+/* Brand guidelines page: draws every logo with the website's own builder,
+   lists the logo files, shows the island's five lands and six hours, the
+   colours read live from tokens.css (with contrast), and the icon set. */
 (function () {
   'use strict';
   var GG = window.GG, h = GG.h;
@@ -26,15 +26,15 @@
   });
 
   /* the family, light and reversed */
-  function family(target, dark) {
+  function family(target) {
     BRANCHES.forEach(function (b) {
       var logo = GG.logo({ label: b[1], name: b[2] });
-      logo.style.setProperty('--lw', '240px');
+      logo.style.setProperty('--lw', 'min(250px, 62vw)');
       target.appendChild(h('li', { class: 'bg-family__item' }, logo));
     });
   }
   family(document.querySelector('[data-family]'));
-  family(document.querySelector('[data-family-dark]'), true);
+  family(document.querySelector('[data-family-dark]'));
 
   /* the seal and the small marks */
   var marks = document.querySelector('[data-marks]');
@@ -89,7 +89,7 @@
     ['Rotate it', function (l) { l.style.transform = 'rotate(-12deg)'; }],
     ['Change the label typeface', function (l) { l.querySelector('.logo__label b').style.cssText = 'font-family:Georgia,serif;font-style:italic;letter-spacing:0.05em;margin-right:0'; }],
     ['Add shadows or effects', function (l) { l.style.filter = 'drop-shadow(4px 6px 3px rgba(0,0,0,.45))'; }],
-    ['Place it on busy imagery', null, true]
+    ['Place it on a busy picture', null, true]
   ];
   var dt = document.querySelector('[data-donts]');
   donts.forEach(function (d) {
@@ -114,46 +114,50 @@
   }
   function swatch(name, varName, role, against, againstName) {
     var hex = token(varName);
-    return h('li', { class: 'bg-swatch' },
-      h('span', { class: 'bg-swatch__chip', style: { background: hex } }),
+    return h('li', { class: 'bg-swatch', style: { '--c': hex, '--on': lum(hex) > .32 ? '#0A2A32' : '#FFFFFF' } },
+      h('span', { class: 'bg-swatch__chip' }, h('span', { class: 'bg-swatch__hex' }, hex.toUpperCase())),
       h('span', { class: 'bg-swatch__name' }, name),
-      h('span', { class: 'bg-swatch__hex mono' }, hex.toUpperCase() + '  ' + varName),
-      h('span', { class: 'bg-swatch__role' }, role),
-      against ? h('span', { class: 'bg-swatch__ratio mono' }, ratio(hex, token(against)) + ':1 on ' + againstName) : null);
+      role ? h('span', { class: 'bg-swatch__role' }, role) : null,
+      against ? h('span', { class: 'bg-swatch__role' }, ratio(hex, token(against)) + ':1 on ' + againstName) : null);
   }
+  function fill(q, list, make) { var el = document.querySelector(q); list.forEach(function (x) { el.appendChild(make(x)); }); }
 
-  var lc = document.querySelector('[data-logo-colours]');
-  [['Emerald', '--logo-ink', 'The G, the GHANSHYAM wordmark and the label'],
-   ['Gold', '--logo-wave', 'The sand wave, the rules and the peaks in the A'],
-   ['Deep Gold', '--logo-tag-gold', 'The gold words of the tagline'],
-   ['Quartz White', '--logo-ink-rev', 'Reversed: G, wordmark and label'],
-   ['Gold, lifted', '--logo-wave-rev', 'Reversed: wave, rules and gold words']]
-    .forEach(function (s) { lc.appendChild(swatch(s[0], s[1], s[2])); });
+  fill('[data-logo-colours]', [
+    ['Emerald', '--logo-ink', 'The G, the GHANSHYAM wordmark and the label'],
+    ['Gold', '--logo-wave', 'The sand wave, the rules and the peaks in the A'],
+    ['Deep Gold', '--logo-tag-gold', 'The gold words of the tagline'],
+    ['Quartz White', '--logo-ink-rev', 'Reversed: G, wordmark and label'],
+    ['Gold, lifted', '--logo-wave-rev', 'Reversed: wave, rules and gold words']
+  ], function (s) { return swatch(s[0], s[1], s[2]); });
 
-  var sw = document.querySelector('[data-swatches]');
-  [['Limestone', '--canvas', 'Page background'],
-   ['Kaolin', '--panel', 'Alternate sections and raised areas'],
-   ['Warm White', '--panel-raised', 'Cards'],
-   ['Forest Ink', '--text-primary', 'Headlines and body text', '--canvas', 'Limestone'],
-   ['Moss', '--text-secondary', 'Supporting text', '--canvas', 'Limestone'],
-   ['Emerald', '--accent', 'The main button, focus, rare emphasis', '--canvas', 'Limestone'],
-   ['Basalt', '--basalt', 'The darkest band', '--on-dark', 'Quartz White'],
-   ['Emerald, lifted', '--accent-on-dark', 'Accent on dark surfaces', '--slate-900', 'Forest'],
-   ['Kutch Ochre', '--ochre', 'Small warm accents only']]
-    .forEach(function (s) { sw.appendChild(swatch(s[0], s[1], s[2], s[3], s[4])); });
+  fill('[data-swatches]', [
+    ['Salt', '--salt', 'The page'],
+    ['Salt, shaded', '--salt-2', 'A quieter band of the page'],
+    ['Ink', '--ink', 'Headlines and text', '--salt', 'Salt'],
+    ['Ink, softer', '--ink-2', 'Supporting text', '--salt', 'Salt'],
+    ['Emerald', '--emerald', 'The one main button, links and focus', '--salt', 'Salt'],
+    ['Gold', '--gold', 'A thin line under the thing you are looking at'],
+    ['Gold, bright', '--gold-bright', 'The chosen flag on the land, focus at night'],
+    ['Night', '--night', 'The same desert after dark'],
+    ['Mint', '--mint', 'Emerald, lifted for the night', '--night', 'Night'],
+    ['Dawn', '--dawn', 'The warm edge of the morning sky']
+  ], function (s) { return swatch(s[0], s[1], s[2], s[3], s[4]); });
 
-  var tints = document.querySelector('[data-tints]');
-  [['Silica Sand', '--tint-silica'], ['Kaolin', '--tint-kaolin'], ['Minerals', '--tint-minerals'], ['Processors', '--tint-processors'], ['Farm House', '--tint-farm']]
-    .forEach(function (t) { tints.appendChild(swatch(t[0], t[1], 'Marker colour')); });
+  fill('[data-tints]', [['Silica Sand', '--tint-silica'], ['Kaolin', '--tint-kaolin'], ['Minerals', '--tint-minerals'], ['Processors', '--tint-processors'], ['Farm House', '--tint-farm']], function (t) { return swatch(t[0], t[1]); });
+  fill('[data-strata]', [['White silica', '--stratum-1'], ['Cream kaolin', '--stratum-2'], ['Pink feldspar', '--stratum-3'], ['Grey stone', '--stratum-4'], ['Olive topsoil', '--stratum-5']], function (t) { return swatch(t[0], t[1]); });
 
-  var strata = document.querySelector('[data-strata]');
-  [['White silica', '--stratum-1'], ['Cream kaolin', '--stratum-2'], ['Pink feldspar', '--stratum-3'], ['Grey stone', '--stratum-4'], ['Olive topsoil', '--stratum-5']]
-    .forEach(function (t) { strata.appendChild(swatch(t[0], t[1], 'Strata layer')); });
+  /* the island: five pieces of land, six hours */
+  fill('[data-lands]', [['silica', 'Silica Sand'], ['kaolin', 'Kaolin'], ['minerals', 'Minerals'], ['processors', 'Processors'], ['farm', 'Farm House']], function (l) {
+    return h('li', null, h('img', { src: 'assets/img/land/' + l[0] + '-960.webp', srcset: 'assets/img/land/' + l[0] + '-480.webp 480w, assets/img/land/' + l[0] + '-960.webp 960w', sizes: '(max-width: 760px) 46vw, 20vw', width: 960, height: 720, alt: 'The land of Ghanshyam ' + l[1], loading: 'lazy' }), h('span', null, l[1]));
+  });
+  fill('[data-hours]', [['dawn', 'Dawn', 'The home page'], ['morning', 'Morning', 'Silica Sand'], ['noon', 'Noon', 'Kaolin'], ['sunset', 'Sunset', 'Minerals'], ['night', 'Night', 'Processors'], ['sunrise', 'Sunrise', 'Farm House']], function (l) {
+    return h('li', null, h('img', { src: 'assets/img/world/hour-' + l[0] + '.webp', width: 960, height: 640, alt: '', loading: 'lazy' }), h('strong', null, l[1]), h('span', null, l[2]));
+  });
 
   /* icon set */
   var icons = document.querySelector('[data-icons]');
   Object.keys(GG.ICONS).forEach(function (name) {
-    icons.appendChild(h('li', { class: 'bg-icon' }, GG.icon(name), h('span', { class: 'mono' }, name)));
+    icons.appendChild(h('li', { class: 'bg-icon' }, GG.icon(name), h('span', null, name)));
   });
 
   requestAnimationFrame(function () { document.body.classList.add('is-ready'); });

@@ -102,7 +102,7 @@
           if (Math.abs(o - b.o) > .004) { b.o = o; b.inner.style.opacity = o === 1 ? '' : o.toFixed(3); }
         });
       }
-      S.window(win, { scene: 'island', tone: function () { return 'light'; }, live: fade, stops: [head].concat(goods).map(function (el, k) {
+      S.window(win, { solid: true, scene: 'island', tone: function () { return 'light'; }, live: fade, stops: [head].concat(goods).map(function (el, k) {
         var l = looks[k % looks.length], a = l.i * 72 * D, side = l.side, az = (l.i === 4 ? -72 : l.i * 72) + l.turn;   /* -72: the short way round */
         return { el: el, a: .5, v: .5, hold: k ? .16 : .1, state: {
           shot: { az: az, el: l.el, w: l.w, h: l.w * .58, x: Math.sin(a) * l.out + Math.cos(a) * side, y: l.y, z: Math.cos(a) * l.out - Math.sin(a) * side, sx: .34, sy: -.05, hz: -Math.sin((l.el - 3) * D) + .04, hw: .13, sky: .24 },

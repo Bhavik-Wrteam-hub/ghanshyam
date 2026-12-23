@@ -56,3 +56,15 @@
   .held__row dd { font-size: 1.75rem; }
   .held__row dt { font-size: .95rem; }
 }
+
+/* ---- Without 3D: a picture of the finished test ------------------------------------------------------------ */
+.no-3d .quality__win { min-height: 0; background: #F6F9FA url("../../img/world/sieve.webp") right center / cover no-repeat; }
+.no-3d .quality__text { width: min(34rem, 36vw); padding-block: var(--section-y); }
+.no-3d .test__again { display: none; }
+.no-3d .held { position: relative; display: flex; flex-wrap: wrap; gap: 1rem 3rem; max-width: var(--wide); margin-inline: auto; padding: 0 var(--gutter) 4rem; }
+.no-3d .held__row { position: static; width: auto; margin: 0; padding: 0; transform: none !important; }
+.no-3d .held__row::before { display: none; }
+@media (max-aspect-ratio: 82/100) {
+  .no-3d .quality__win { padding-top: 124vw; background: #F6F9FA url("../../img/world/sieve-tall.webp") center top / 100% auto no-repeat; }
+  .no-3d .quality__text { width: 100%; padding-block: 0 2rem; }
+}

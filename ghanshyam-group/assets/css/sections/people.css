@@ -53,7 +53,7 @@
 @media (max-aspect-ratio: 82/100) {
   .csr__head { align-items: flex-end; padding-bottom: 7svh; }
   .csr__head .section-head, .good { max-width: 36rem; }
-  .good, .good:last-child { justify-content: flex-end; min-height: 132svh; }
+  .good, .good:last-child { justify-content: flex-end; min-height: 116svh; }
   .good__in { position: sticky; bottom: 11svh; }
 }
 .no-3d .csr__win { background: linear-gradient(90deg, rgba(253, 243, 220, .95) 24%, rgba(253, 243, 220, 0) 66%), url("../../img/world/farm.webp") center / cover fixed no-repeat; }

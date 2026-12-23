@@ -37,13 +37,21 @@
   S.five = five; S.smooth = smooth; S.clamp = clamp; S.lerp = lerp;
   S.portrait = function () { return portrait; };
 
+  /** Puts the horizon at a height of the screen (0 is the top edge, 1 the bottom) and lets
+      the sky run out at the top edge. A phone looks down on the land, so without this its
+      picture would be all salt and no sky. .2126 is half the lens, see camera.js. */
+  S.horizon = function (o, at) {
+    var ray = function (y) { return Math.sin(Math.atan((1 - 2 * y - o.sy) * .2126) - o.el * Math.PI / 180); };
+    o.hz = ray(at); o.sky = (ray(0) - o.hz) * 1.04; if (o.hw === undefined) o.hw = .07; return o;
+  };
+
   /* ---- States --------------------------------------------------------------------- */
-  var BASE = { mood: 'dawn', slide: 0, lift: 0, dim: 0, hot: 0, grow: 1, title: 0, haze: 0, hazeCol: [244, 247, 248], hazeTo: 60, refl: 1, birds: 1, tone: 'light' };
+  var BASE = { mood: 'dawn', slide: 0, lift: 0, dim: 0, hot: 0, grow: 1, title: 0, haze: 0, hazeCol: [244, 247, 248], hazeTo: 60, hazeUp: 66, refl: 1, birds: 1, tone: 'light' };
   function solve(st) {
     var o = {}, k;
     for (k in BASE) o[k] = st[k] !== undefined ? st[k] : BASE[k];
     ['slide', 'lift', 'dim', 'hot', 'grow'].forEach(function (n) { o[n] = five(o[n]); });
-    o.shot = Object.assign({}, S.world.SHOT, typeof st.shot === 'function' ? st.shot() : st.shot, portrait ? st.tall : null);
+    o.shot = Object.assign({}, S.world.SHOT, typeof st.shot === 'function' ? st.shot() : st.shot, portrait ? (typeof st.tall === 'function' ? st.tall() : st.tall) : null);
     if (portrait && st.hazeTall !== undefined) o.haze = st.hazeTall;
     return o;
   }
@@ -52,10 +60,10 @@
     for (k in a.shot) w.shot[k] = lerp(a.shot[k], b.shot[k], e);
     w.mood = [a.mood, b.mood, a.mood === b.mood ? 0 : e];
     ['slide', 'lift', 'dim', 'hot', 'grow'].forEach(function (n) { for (i = 0; i < 5; i++) w[n][i] = lerp(a[n][i], b[n][i], e); });
-    w.birds = (t < .5 ? a : b).birds; w.refl = portrait ? 0 : 1;
+    w.birds = !!(t < .5 ? a : b).birds; w.refl = portrait ? 0 : 1;
     var hz = lerp(a.haze, b.haze, e);
     haze.style.opacity = hz.toFixed(3);
-    if (hz > .004) haze.style.setProperty('--haze-to', lerp(a.hazeTo, b.hazeTo, e).toFixed(1) + '%');
+    if (hz > .004) haze.style.setProperty(portrait ? '--haze-up' : '--haze-to', (portrait ? lerp(a.hazeUp, b.hazeUp, e) : lerp(a.hazeTo, b.hazeTo, e)).toFixed(1) + '%');
     if (hz > .004) haze.style.setProperty('--haze', a.hazeCol.map(function (c, j) { return Math.round(lerp(c, b.hazeCol[j], e)); }).join(','));
   }
 
@@ -236,6 +244,7 @@
         world.start(); requestAnimationFrame(function () { requestAnimationFrame(finish); });
       }
       if (opts.wait) setTimeout(begin, opts.wait);
+      setTimeout(function () { if (!begun) { begun = true; flat('the 3D files are taking too long'); } }, 20000);   /* a very slow line: show the page with still pictures */
       return world.load(names, function (n, v) {
         var i = ORDER.indexOf(n); S.arc(opts.plaza ? i : -1, v); if (!opts.plaza) for (var k = 0; k < 5; k++) S.arc(k, v);
         if (v >= 1) { ready[i] = true; if (++got === 1) setTimeout(begin, 5200); }

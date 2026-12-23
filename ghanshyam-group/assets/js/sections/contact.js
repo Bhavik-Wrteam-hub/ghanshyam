@@ -93,7 +93,8 @@
       var tel = GG.txt(c.phone).replace(/[^+\d]/g, '');
       var wa = GG.txt(c.whatsapp).replace(/[^\d]/g, '');
       var channel = function (label, value, href, sampleSrc) {
-        var inner = [h('span', { class: 'ch__label', text: label }), h('span', { class: 'ch__value', text: value })];
+        var at = GG.txt(value).split('@');   /* a long address breaks after its @, not in the middle of a word */
+        var inner = [h('span', { class: 'ch__label', text: label }), at.length === 2 ? h('span', { class: 'ch__value' }, at[0] + '@', h('wbr'), at[1]) : h('span', { class: 'ch__value', text: value })];
         return h('li', null, href ? h('a', { class: 'ch', href: href, sample: sampleSrc }, inner) : h('div', { class: 'ch', sample: sampleSrc }, inner));
       };
 

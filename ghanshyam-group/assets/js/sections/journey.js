@@ -71,6 +71,7 @@
       });
 
       S.window(win, {
+        solid: true,   /* its words scroll, so the header stands on its own ground */
         scene: 'column', tone: function () { return 'dark'; },
         open: function (world) {
           world.open('column', years.map(function (_, i) { var c = SAND[i % SAND.length]; return { color: [1, 3, 5].map(function (k) { return linear(parseInt(c.slice(k, k + 2), 16) / 255); }), h: DEEP[i % DEEP.length] }; }));

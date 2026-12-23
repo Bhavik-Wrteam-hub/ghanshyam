@@ -102,7 +102,7 @@ html.lock-scroll, html.lock-scroll body { overflow: hidden; }
 .haze { --haze: 244, 247, 248; --haze-to: 60%; position: fixed; inset: 0; z-index: 1; height: 100lvh; pointer-events: none; opacity: 0; background: linear-gradient(90deg, rgba(var(--haze), .97) 0, rgba(var(--haze), .89) calc(var(--haze-to) - 34%), rgba(var(--haze), .48) calc(var(--haze-to) - 16%), rgba(var(--haze), 0) var(--haze-to)); }
 main, .site-footer { position: relative; z-index: 2; }
 @media (max-aspect-ratio: 82/100) {
-  .haze { background: linear-gradient(0deg, rgba(var(--haze), .98) 0, rgba(var(--haze), .94) 44%, rgba(var(--haze), .62) 54%, rgba(var(--haze), 0) 66%); }
+  .haze { --haze-up: 66%; background: linear-gradient(0deg, rgba(var(--haze), .98) 0, rgba(var(--haze), .94) calc(var(--haze-up) - 22%), rgba(var(--haze), .62) calc(var(--haze-up) - 12%), rgba(var(--haze), 0) var(--haze-up)); }
 }
 
 /* ---- The cut edge under a light section, the row of choices, the round arrows ---------------- */

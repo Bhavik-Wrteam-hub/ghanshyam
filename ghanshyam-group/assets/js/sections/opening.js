@@ -126,7 +126,14 @@
      picture), sx and sy (where it sits: -1 to 1), hz hw sky (the horizon). tall: phones. */
   function stops(root) {
     var q = function (s) { return root.querySelector(s); };
-    var hero = { shot: { az: -2, el: 22, w: 34, h: 14, y: 1.6, sx: .055, sy: -.17, hz: -.27, hw: .14, sky: .24 }, tall: { w: 21.2, h: 14, sx: 0, el: 27, sy: .13, hz: -.24, sky: .22, y: 1 }, mood: 'dawn', title: 1 };
+    /* Phones: the island fills the room between the title and the five names, whatever the
+       screen, and the sky begins where the land ends. .64 is its height by its width. */
+    function upright() {
+      var y0 = q('.hero').getBoundingClientRect().top, a = q('.hero__title').getBoundingClientRect().bottom - y0, b = q('.tags').getBoundingClientRect().top - y0;
+      var high = Math.min(.64 * innerWidth, Math.max(120, (b - a) * 1.02)), mid = (a + b) / 2;
+      return S.horizon({ w: 21.2 * .64 * innerWidth / high, h: 14, y: 1, el: 27, sx: 0, sy: 1 - 2 * (mid - high * .1) / S.H }, (mid - high / 2) / S.H);
+    }
+    var hero = { shot: { az: -2, el: 22, w: 34, h: 14, y: 1.6, sx: .055, sy: -.17, hz: -.27, hw: .14, sky: .24 }, tall: upright, mood: 'dawn', title: 1, hazeTall: .84, hazeUp: 43, hazeCol: [250, 243, 238] };
     var flower = { shot: { az: 0, el: 63, w: 38, h: 27, y: 0, sx: .37, sy: 0, hz: -.86, hw: .1, sky: .5 }, tall: { w: 25, h: 20, sx: 0, sy: -.30 }, mood: 'morning', slide: 1.5, haze: .0, hazeTall: 0 };
     var list = [
       { el: q('.hero'), a: 0, v: 0, hold: .04, state: hero },

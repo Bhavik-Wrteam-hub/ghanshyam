@@ -1,6 +1,7 @@
 /* Still pictures of the 3D world, taken with the site's own engine:
      node posters.mjs land      each company's slice on its own, on a clear background (menu, journey, quotes)
      node posters.mjs scenes    the views shown when 3D is not available (assets/img/world)
+     node posters.mjs hours     one piece of ground at six hours of the day (brand page)
    Needs Google Chrome. Run it again after the 3D or the camera stops change. */
 import sharp from 'sharp';
 import { mkdirSync, statSync } from 'node:fs';
@@ -41,6 +42,46 @@ try {
       const S = Math.max(trim.info.width / 4, trim.info.height / 3) * 1.02, w4 = Math.round(S * 4), h3 = Math.round(S * 3), L = Math.round((w4 - trim.info.width) / 2), T = Math.round((h3 - trim.info.height) * .7);
       const full = await sharp(trim.data).extend({ left: L, right: w4 - trim.info.width - L, top: T, bottom: h3 - trim.info.height - T, background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toBuffer();
       for (const s of [480, 960]) { const f = `${out}${name}-${s}.webp`; await sharp(full).resize(s, s * .75, { fit: 'fill' }).webp({ quality: 82, alphaQuality: 90, effort: 6 }).toFile(f); console.log(f.split('/').pop(), kb(f)); }
+    }
+  }
+
+  /* The site's own pages with everything but the 3D hidden, photographed where the camera stops.
+     [page, name of the picture, where to scroll to, something to do first] */
+  if (what === 'scenes') {
+    const out = SITE + 'assets/img/world/', only = process.argv[3] && process.argv[3].split(','); mkdirSync(out, { recursive: true });
+    const chapter = (id) => ['index.html', id, `.world--${id}`], first = (p, id) => [p + '.html', id + '-hero', null];
+    const WIDE = [['index.html', 'dawn', null], ...['silica', 'kaolin', 'minerals', 'processors', 'farm'].map(chapter), ['index.html', 'night-wide', '.strength__win'], ['index.html', 'globe', '.beyond'],
+      first('kaolin', 'kaolin'), first('minerals', 'minerals'), first('processors', 'processors'), first('farm-house', 'farm'), ['silica-sand.html', 'works', '.plant__win'], ['silica-sand.html', 'sieve', '.quality__win', 'sieve']];
+    const TALL = WIDE.filter((x) => !['globe', 'night-wide'].includes(x[1]));
+    for (const [list, W, H, D, tail, width] of [[WIDE, 1600, 900, 1.25, '', 1920], [TALL, 430, 880, 2, '-tall', 860]]) {
+      let open = '';
+      for (const [file, name, at, act] of list) {
+        if (only && !only.includes(name)) continue;
+        if (open !== file) {
+          await page.setViewport({ width: W, height: H, deviceScaleFactor: D }); await page.goto('file://' + encodeURI(SITE) + file, { waitUntil: 'domcontentloaded' }); open = file;
+          await page.waitForFunction(() => document.documentElement.classList.contains('is-open'), { timeout: 60000, polling: 200 }); await nap(3400);
+          await page.addStyleTag({ content: 'body > *:not(.stage), body > *:not(.stage) * { visibility: hidden !important; transition: none !important; }' });
+          await page.evaluate(() => { const w = GG.stage.world; w.frameHooks.push(() => { w.want.title = 0; }); });
+        }
+        await page.evaluate((q) => { scrollTo({ top: q ? document.querySelector(q).getBoundingClientRect().top + scrollY + 6 : 0, behavior: 'instant' }); }, at); await nap(1500);
+        if (act === 'sieve') { await page.evaluate(() => document.querySelector('.hold').dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }))); await nap(5200); }
+        const f = `${out}${name}${tail}.webp`; await sharp(await page.screenshot({ type: 'png' })).resize(width).webp({ quality: 74, effort: 6 }).toFile(f); console.log(f.split('/').pop(), kb(f));
+      }
+    }
+  }
+
+  if (what === 'hours') {
+    const out = SITE + 'assets/img/world/', W = 960, H = 640; mkdirSync(out, { recursive: true });
+    await page.setViewport({ width: W, height: H, deviceScaleFactor: 1 }); await page.goto(url('?no3d'), { waitUntil: 'load' });
+    await page.evaluate(async (W, H) => {
+      const c = document.createElement('canvas'); c.style.cssText = `position:fixed;left:0;top:0;width:${W}px;height:${H}px;z-index:9999`; document.body.append(c);
+      await new Promise((yes, no) => { const s = document.createElement('script'); s.src = 'assets/js/world.js'; s.onload = yes; s.onerror = no; document.head.append(s); });
+      const w = window.W = GGWorld.create(c, { base: 'assets/world/', small: false, snap: true, fixed: true, noPlaza: true, files: { silica: 'works' } }); await w.load(['silica']); w.want.nudge = 0; w.want.grow.fill(1); w.want.title = 0;
+      Object.assign(w.want.shot, w.SHOT, { az: 10, el: 12, x: 0, y: .8, z: 7, w: 15.5, h: 8, sx: 0, sy: -.3, hz: -.10, hw: .12, sky: .2 });
+    }, W, H);
+    for (const mood of ['dawn', 'morning', 'noon', 'sunset', 'night', 'sunrise']) {
+      await page.evaluate((m) => { const w = window.W; w.want.mood = [m, m, 0]; w.snap = true; w.still(6, 3); }, mood); await nap(120);
+      const f = `${out}hour-${mood}.webp`; await sharp(await page.screenshot({ type: 'png' })).webp({ quality: 78, effort: 6 }).toFile(f); console.log(f.split('/').pop(), kb(f));
     }
   }
 } finally { await browser.close(); }

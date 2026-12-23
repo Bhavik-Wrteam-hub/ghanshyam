@@ -81,7 +81,7 @@
   .hero__text { width: auto; gap: 1rem; }
   .hero__lede { font-size: 1.02rem; line-height: 1.42; max-width: 34rem; }
   .hero__proof { display: none; }
-  .hero__cta .btn { flex: 1 1 auto; }
+  .hero__cta .btn { flex: 0 1 22rem; }
   .hero__cta { padding-right: calc(var(--fab-clear) - 10px); }
   /* the five names in one block, one tap from each company */
   .tags { position: static; display: flex; flex-wrap: wrap; gap: 8px; pointer-events: none; opacity: 1; transition: opacity .8s linear; }
@@ -104,6 +104,7 @@
   .world__made li { font-size: .95rem; line-height: 1.38; }
   .world__facts dd { font-size: 1rem; }
   .world__cta { padding-right: calc(var(--fab-clear) - 10px); }
+  .world__cta .btn { padding-inline: 1.15em; white-space: nowrap; }
 }
 @media (max-aspect-ratio: 82/100) and (max-width: 600px) { .world__sum { display: none; } }
 @media (max-height: 640px) and (min-aspect-ratio: 82/100) { .world__sum, .tag__line { display: none; } .world__rows { padding-top: .6rem; } }
@@ -126,7 +127,11 @@
 @media (max-aspect-ratio: 82/100) {
   .no-3d .tags { visibility: visible; }
   .no-3d .hero { background-image: url("../../img/world/dawn-tall.webp"); }
-  .no-3d .world { background-size: auto 56svh; background-position: center top; background-color: var(--salt); }
-  .no-3d .world--minerals { background-color: #4A265C; } .no-3d .world--processors { background-color: #071B28; }
+  .no-3d .world { background-size: auto, 100% auto; background-position: center top; }
+  .no-3d .world--silica { background-color: rgb(240, 243, 243); background-image: linear-gradient(0deg, rgb(240, 243, 243) 46%, rgba(240, 243, 243, .7) 56%, rgba(240, 243, 243, 0) 68%), url("../../img/world/silica-tall.webp"); }
+  .no-3d .world--kaolin { background-color: rgb(230, 246, 245); background-image: linear-gradient(0deg, rgb(230, 246, 245) 46%, rgba(230, 246, 245, .7) 56%, rgba(230, 246, 245, 0) 68%), url("../../img/world/kaolin-tall.webp"); }
+  .no-3d .world--minerals { background-color: rgb(74, 38, 92); background-image: linear-gradient(0deg, rgb(74, 38, 92) 46%, rgba(74, 38, 92, .7) 56%, rgba(74, 38, 92, 0) 68%), url("../../img/world/minerals-tall.webp"); }
+  .no-3d .world--processors { background-color: rgb(7, 27, 40); background-image: linear-gradient(0deg, rgb(7, 27, 40) 46%, rgba(7, 27, 40, .7) 56%, rgba(7, 27, 40, 0) 68%), url("../../img/world/processors-tall.webp"); }
+  .no-3d .world--farm { background-color: rgb(253, 243, 220); background-image: linear-gradient(0deg, rgb(253, 243, 220) 46%, rgba(253, 243, 220, .7) 56%, rgba(253, 243, 220, 0) 68%), url("../../img/world/farm-tall.webp"); }
 }
 @media (prefers-reduced-motion: reduce) { :is(.hero__text, .hero__proof, .tags) { transition: none; } }
