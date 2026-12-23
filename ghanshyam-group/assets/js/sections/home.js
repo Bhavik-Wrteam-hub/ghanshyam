@@ -1,325 +1,214 @@
 /* ==========================================================================
    THE HOMEPAGE'S OWN SECTIONS (index.html): the group, not one company.
-     businesses  the Strata: five stacked layers, one per company. One layer
-                 is open at a time, with the company's film, products and facts.
-     range       every company's products, one tab per company
-     apps        the industries each company supplies, one tab per company
-     strength    who does what, quarry to customer, and the group in numbers
+     about       how it began, the founder's line, the excavator film
+     range       every product as a block cut from the ground, on one long belt
+     apps        the industries each company supplies, standing on drill cores
+     strength    who does what, quarry to customer, shown on the island;
+                 then the group in numbers
      values      vision, mission and values
-     presence    the group's sites in Kutch, and where its materials go
-   The first screen (the five branch films) is film.js. Words are in site-content.js
-   (businesses, range, apps, strength, values, presence) and in THE FIVE
+   Words: site-content.js (about, range, apps, strength, values) and THE FIVE
    BUSINESSES, so nothing is written twice.
    ========================================================================== */
 (function () {
   'use strict';
-  var GG = window.GG, h = GG.h, pad = GG.pad;
-
-  function tint(id) {
-    if (id === 'group') return 'var(--text-primary)';
-    if (id === 'port') return 'var(--text-secondary)';
-    return 'var(--tint-' + id + ')';
-  }
-
-  /* The short product list of a business: its own, or the silica grades */
-  function keyProducts(co, C) {
-    if (co.keyProducts) return { list: GG.deep(co.keyProducts), src: co.keyProducts };
-    var grades = (C.silica && C.silica.grades) || [];
-    return { list: grades.map(function (g) { return GG.deep(g).name; }), src: grades };
-  }
-  /* A business's facts, then the year it began */
-  var S_MARK = { __sample: true, value: '' };
-  function companyFacts(co, C, cls) {
-    var rows = (GG.deep(co.facts) || []).concat([[GG.txt(C.division.since), GG.txt(co.since)]]);
-    return GG.factList(rows, cls, GG.hasS(co.facts) || GG.fmt(co.since).sample ? S_MARK : null);
-  }
-  /* A business's full product list: its own, or the five silica grades */
-  function productsOf(co, C) {
-    if (co.products) return { items: GG.deep(co.products.items) || [], src: co.products.items };
-    var grades = (C.silica && C.silica.grades) || [];
-    return {
-      items: grades.map(function (g) { var d = GG.deep(g); return { name: d.name, spec: d.code, text: d.short, image: d.image }; }),
-      src: grades
-    };
-  }
-  /* Where a company's own page lists its products (silica calls them grades) */
-  function productsHref(co) { return co.page + (co.id === 'silica' ? '#silica' : '#products'); }
-  /* Enquire links anywhere on the homepage pre-fill the enquiry form */
-  function wireEnquire(root) {
-    root.addEventListener('click', function (e) {
-      var a = e.target.closest('[data-enquire]');
-      if (a) document.dispatchEvent(new CustomEvent('gg:enquire', { detail: { company: a.getAttribute('data-enquire'), product: a.getAttribute('data-product') || null } }));
-    });
-  }
-  /* A row of company tabs (Products, Applications) */
-  function companyTabs(prefix, label, panelId) {
-    return h('div', { class: 'ctabs', role: 'tablist', 'aria-label': label },
-      GG.companies().map(function (co, i) {
-        return h('button', {
-          class: 'ctab', type: 'button', role: 'tab', id: prefix + '-tab-' + co.id,
-          'aria-selected': i === 0 ? 'true' : 'false', 'aria-controls': panelId, tabindex: i === 0 ? '0' : '-1',
-          style: { '--tint': tint(co.id) }
-        }, h('span', { class: 'ctab__dot', 'aria-hidden': 'true' }), h('span', { text: co.short }));
-      }));
-  }
-  /* Swap a tab panel's content with a short, calm cross-fade */
-  function swap(panel, next, tabId) {
-    panel.setAttribute('aria-labelledby', tabId);
-    var M = GG.motion();
-    if (!M || !M.animate || GG.reduced()) { panel.replaceChildren(next); return; }
-    M.animate(panel, { opacity: [1, 0] }, { duration: 0.16, ease: [0.65, 0, 0.35, 1] }).then(function () {
-      panel.replaceChildren(next);
-      M.animate(panel, { opacity: [0, 1], transform: ['translateY(10px)', 'translateY(0)'] }, { duration: 0.45, ease: [0.22, 1, 0.36, 1] });
-    });
-  }
+  var GG = window.GG, h = GG.h, S = GG.stage;
+  function all(root, q) { return Array.prototype.slice.call(root.querySelectorAll(q)); }
 
   /* ==========================================================================
-     OUR BUSINESSES: the Strata. Five layers, like a quarry wall.
+     ABOUT
      ========================================================================== */
-  GG.sections.businesses = {
+  GG.sections.about = {
     render: function (root, C) {
-      var b = C.businesses, cos = GG.companies();
-
-      var layers = cos.map(function (co, i) {
-        var kp = keyProducts(co, C);
-        var pid = 'stratum-' + co.id + '-panel', bid = 'stratum-' + co.id + '-btn';
-        var film = co.film ? GG.deep(co.film) : null;
-        var open = i === 0;
-        return h('li', { class: 'stratum' + (open ? ' is-open' : ''), id: 'company-' + co.id, style: { '--tint': tint(co.id), '--layer': 'var(--stratum-' + (i + 1) + ')', '--i': i } },
-          h('h3', { class: 'stratum__head' },
-            h('button', { class: 'stratum__btn', type: 'button', id: bid, 'aria-expanded': open ? 'true' : 'false', 'aria-controls': pid },
-              h('span', { class: 'stratum__index mono', text: pad(i + 1) }),
-              h('span', { class: 'stratum__name', text: co.name }),
-              h('span', { class: 'stratum__tag', text: co.tagline }),
-              co.flagship ? h('span', { class: 'stratum__badge mono', text: b.flagship }) : null,
-              h('span', { class: 'stratum__plus', 'aria-hidden': 'true' }))),
-          h('div', { class: 'stratum__panel', id: pid, role: 'region', 'aria-labelledby': bid, inert: open ? null : true },
-            h('div', { class: 'stratum__inner on-dark' },
-              h('div', { class: 'stratum__body' },
-                GG.logo({ label: GG.txt(co.logoLabel), name: GG.txt(co.name), layout: 'compact', cls: 'stratum__logo' }),
-                h('p', { class: 'stratum__text', text: co.summary }),
-                h('div', { class: 'stratum__makes' },
-                  h('p', { class: 'stratum__plabel mono', text: b.productsLabel }),
-                  h('ul', { class: 'stratum__products', role: 'list', sample: kp.src },
-                    kp.list.map(function (p) { return h('li', { text: p }); }))),
-                companyFacts(co, C, 'stratum__facts'),
-                h('div', { class: 'stratum__actions' },
-                  h('a', { class: 'btn btn--small', href: co.page },
-                    h('span', { text: GG.txt(b.visit, { name: GG.txt(co.short) }) }), GG.icon('arrow-right', 'btn__arrow')),
-                  h('a', { class: 'link', href: '#contact', 'data-enquire': co.id },
-                    h('span', { text: b.enquire }), h('span', { class: 'sr-only', text: ': ' + GG.txt(co.name) })))),
-              h('a', { class: 'stratum__media', href: co.page, tabindex: '-1', 'aria-hidden': 'true' },
-                film ? GG.loop(film, { cls: 'stratum__video' }) : GG.img(co.image, { alt: '', sizes: '(max-width: 900px) 92vw, 640px' })))));
-      });
-
-      root.appendChild(h('div', { class: 'container' },
-        h('div', { class: 'strata-head' }, GG.head(b, 'businesses-title'), h('span', { class: 'strata-rule', 'aria-hidden': 'true' })),
-        h('ol', { class: 'strata', role: 'list' }, layers)));
+      var a = C.about, q = GG.deep(a.quote) || {}, film = a.film ? GG.deep(a.film) : null;
+      root.appendChild(h('div', { class: 'container about__in' },
+        h('h2', { class: 'about__title', id: 'about-title', 'data-reveal': 'rise' }, GG.lines(a.title)),
+        film
+          ? h('figure', { class: 'about__film', role: 'img', 'aria-label': GG.txt(film.alt), sample: a.film },
+              GG.loop({ video: film.base + '-large.mp4', poster: film.base + '.webp' }))
+          : h('figure', { class: 'about__film' }, GG.img(a.image, { sizes: '(max-width: 900px) 100vw, 640px' })),
+        h('div', { class: 'about__text' },
+          h('p', { class: 'about__lede', text: a.lede }),
+          a.body.map(function (p) { return h('p', { text: p }); })),
+        q.text ? h('figure', { class: 'about__quote', sample: a.quote },
+          h('blockquote', null, h('p', { 'data-reveal': 'rise' }, q.text)),
+          h('figcaption', null, h('strong', { text: q.name }), h('span', { text: q.role }))) : null));
     },
-
-    init: function (root) {
-      var layers = Array.prototype.slice.call(root.querySelectorAll('.stratum'));
-      /* the layer just opened comes fully into view, under the menu bar. The open
-         layer above it is about to collapse, so its height is taken off first. */
-      function bringIntoView(i, above) {
-        var bar = document.querySelector('.site-header');
-        var barH = bar ? bar.offsetHeight : 0;
-        var layer = layers[i], inner = layer.querySelector('.stratum__inner');
-        var top = layer.getBoundingClientRect().top - above;
-        var height = layer.querySelector('.stratum__btn').offsetHeight + inner.scrollHeight;
-        if (top >= barH + 8 && top + height <= window.innerHeight - 8) return;
-        window.scrollTo({ top: window.scrollY + top - barH - 12, behavior: GG.reduced() ? 'auto' : 'smooth' });
-      }
-      function open(i, focus, scroll) {
-        var was = layers.findIndex(function (l) { return l.classList.contains('is-open'); });
-        var above = was > -1 && was < i ? layers[was].querySelector('.stratum__inner').offsetHeight : 0;
-        layers.forEach(function (l, k) {
-          var on = k === i;
-          l.classList.toggle('is-open', on);
-          l.querySelector('.stratum__btn').setAttribute('aria-expanded', on ? 'true' : 'false');
-          var panel = l.querySelector('.stratum__panel');
-          if (on) panel.removeAttribute('inert'); else panel.setAttribute('inert', '');
-        });
-        if (focus) layers[i].querySelector('.stratum__btn').focus();
-        if (scroll) bringIntoView(i, above);
-        GG.refreshLoops(root);   /* the open layer's film plays, the others rest */
-      }
-      layers.forEach(function (l, i) {
-        var btn = l.querySelector('.stratum__btn');
-        btn.addEventListener('click', function () { if (!l.classList.contains('is-open')) open(i, false, true); });
-        btn.addEventListener('keydown', function (e) {
-          var n = layers.length, j = null;
-          if (e.key === 'ArrowDown') j = (i + 1) % n;
-          else if (e.key === 'ArrowUp') j = (i - 1 + n) % n;
-          else if (e.key === 'Home') j = 0;
-          else if (e.key === 'End') j = n - 1;
-          if (j !== null) { e.preventDefault(); layers[j].querySelector('.stratum__btn').focus(); }
-        });
-      });
-      /* a link to #company-kaolin (the menu, the footer) opens that layer */
-      function fromHash() {
-        var m = /^#company-(\w+)$/.exec(location.hash);
-        if (!m) return;
-        layers.forEach(function (l, i) { if (l.id === 'company-' + m[1]) open(i, false); });
-      }
-      addEventListener('hashchange', fromHash);
-      fromHash();
-      wireEnquire(root);
-      GG.playLoops(root);
-    }
+    init: function (root) { GG.playLoops(root); }
   };
 
   /* ==========================================================================
-     PRODUCT RANGE: every company's products, one tab per company
+     PRODUCTS: one belt, five companies. Every block has real depth: the whole
+     belt shares one viewpoint, so its sides turn as it passes.
      ========================================================================== */
-  function rangePanel(co, C) {
-    var r = C.range, p = productsOf(co, C);
-    return h('div', { class: 'range__set', style: { '--tint': tint(co.id) } },
-      h('div', { class: 'range__top' },
-        h('p', { class: 'range__co' },
-          h('span', { class: 'range__name', text: co.name }),
-          h('span', { class: 'range__tag', text: co.tagline })),
-        h('a', { class: 'link range__all', href: productsHref(co) },
-          h('span', { text: GG.txt(r.viewAll, { name: GG.txt(co.short) }) }), GG.icon('arrow-right'))),
-      h('ul', { class: 'range__grid', role: 'list', sample: p.src },
-        p.items.map(function (it) {
-          var name = GG.txt(it.name);
-          return h('li', { class: 'rcard' },
-            h('a', { class: 'rcard__media', href: productsHref(co), tabindex: '-1', 'aria-hidden': 'true' },
-              it.image && it.image.src ? GG.img(it.image, { alt: '', sizes: '(max-width: 600px) 78vw, (max-width: 1100px) 34vw, 300px' }) : null),
-            h('div', { class: 'rcard__body' },
-              it.spec ? h('p', { class: 'rcard__spec mono', text: it.spec }) : null,
-              h('h3', { class: 'rcard__name', text: it.name }),
-              h('p', { class: 'rcard__text', text: it.text }),
-              h('a', { class: 'link rcard__link', href: '#contact', 'data-enquire': co.id, 'data-product': name },
-                h('span', { text: r.enquire }), h('span', { class: 'sr-only', text: ': ' + name }), GG.icon('arrow-right'))));
-        })));
+  function block(co, it, r) {
+    var name = GG.txt(it.name), has = it.image && it.image.src;
+    var img = has ? GG.img(it.image, { alt: '', sizes: '320px' }) : null;
+    var cube = h('a', { class: 'block__cube', href: GG.productsHref(co), tabindex: '-1', 'aria-hidden': 'true', draggable: 'false' },
+      h('span', { class: 'block__front' }, img),
+      h('span', { class: 'block__side block__side--l' }), h('span', { class: 'block__side block__side--r' }), h('span', { class: 'block__top' }));
+    /* the sides are cut from the same picture as the front */
+    if (img) {
+      img.setAttribute('draggable', 'false');
+      var dress = function () { cube.style.setProperty('--photo', 'url("' + (img.currentSrc || img.src) + '")'); };
+      if (img.complete && img.naturalWidth) dress(); else img.addEventListener('load', dress);
+    }
+    return h('li', { class: 'block' }, cube,
+      h('div', { class: 'block__text' },
+        h('h4', { class: 'block__name', text: it.name }),
+        it.spec ? h('p', { class: 'block__spec', text: it.spec }) : null,
+        h('p', { class: 'block__about', text: it.text }),
+        h('a', { class: 'link', href: '#contact', 'data-enquire': co.id, 'data-product': name }, h('span', { text: r.enquire }), h('span', { class: 'sr-only' }, ': ' + name))));
   }
 
   GG.sections.range = {
     render: function (root, C) {
       var r = C.range, cos = GG.companies();
-      root.appendChild(h('div', { class: 'container' },
-        h('div', { class: 'range__head' },
-          GG.head(r, 'range-title'),
-          companyTabs('range', GG.txt(r.tabsLabel), 'range-panel')),
-        h('div', { class: 'range__panel', id: 'range-panel', role: 'tabpanel', 'aria-labelledby': 'range-tab-' + cos[0].id, tabindex: '0' },
-          rangePanel(cos[0], C))));
+      root.appendChild(h('div', { class: 'container range__head' },
+        GG.head(r, 'range-title'),
+        h('div', { class: 'range__bar' },
+          h('ul', { class: 'picks', role: 'list', 'aria-label': GG.txt(r.tabsLabel) }, cos.map(function (co, i) {
+            return h('li', null, h('button', { class: 'pick', type: 'button', 'data-i': i, 'aria-current': i ? null : 'true' }, GG.txt(co.short)));
+          })),
+          h('div', { class: 'arrows' },
+            h('button', { class: 'arrow', type: 'button', 'data-dir': -1, 'aria-label': GG.txt((C.ui || {}).back || 'Back') }, GG.icon('arrow-left')),
+            h('button', { class: 'arrow', type: 'button', 'data-dir': 1, 'aria-label': GG.txt((C.ui || {}).forward || 'Forward') }, GG.icon('arrow-right'))))));
+      root.appendChild(h('div', { class: 'belt', 'data-swipe': '', role: 'group', 'aria-labelledby': 'range-title' },
+        h('ul', { class: 'belt__row', role: 'list' }, cos.map(function (co, i) {
+          var p = GG.products(co);
+          return h('li', { class: 'belt__group', style: { '--bed': 'var(--bed-' + (i + 1) + ')' } },
+            h('div', { class: 'belt__sign' },
+              h('h3', { class: 'belt__co', text: co.name }),
+              h('p', { class: 'belt__tag', text: co.tagline }),
+              h('a', { class: 'link', href: GG.productsHref(co) }, GG.txt(r.viewAll, { name: GG.txt(co.short) }))),
+            h('ul', { class: 'belt__items', role: 'list', sample: p.src }, p.items.map(function (it) { return block(co, it, r); })));
+        }))));
     },
-    init: function (root, C) {
-      var cos = GG.companies(), panel = root.querySelector('.range__panel');
-      GG.tabs(Array.prototype.slice.call(root.querySelectorAll('.ctab')), function (i) {
-        swap(panel, rangePanel(cos[i], C), 'range-tab-' + cos[i].id);
+    init: function (root) {
+      var belt = root.querySelector('.belt'), groups = all(root, '.belt__group'), picks = all(root, '.pick'), arrows = all(root, '.arrow'), row = root.querySelector('.belt__row');
+      function smoothly() { return GG.reduced() ? 'auto' : 'smooth'; }
+      function start(i) { return groups[i].offsetLeft - parseFloat(getComputedStyle(row).paddingLeft); }
+      picks.forEach(function (b, i) { b.addEventListener('click', function () { belt.scrollTo({ left: start(i), behavior: smoothly() }); }); });
+      arrows.forEach(function (b) { b.addEventListener('click', function () { belt.scrollBy({ left: Number(b.getAttribute('data-dir')) * Math.min(belt.clientWidth * 0.72, 1100), behavior: smoothly() }); }); });
+      var tick = false;
+      function mark() {
+        tick = false; var x = belt.scrollLeft, end = belt.scrollWidth - belt.clientWidth, cur = 0;
+        groups.forEach(function (g, i) { if (g.offsetLeft - belt.clientWidth * 0.4 <= x) cur = i; });
+        if (x >= end - 4 && end > 0) cur = groups.length - 1;
+        picks.forEach(function (b, i) { if (i === cur) { if (!b.hasAttribute('aria-current')) { b.setAttribute('aria-current', 'true'); var ul = b.closest('.picks'); if (ul.scrollWidth > ul.clientWidth) ul.scrollTo({ left: b.offsetLeft - ul.clientWidth / 2 + b.offsetWidth / 2, behavior: smoothly() }); } } else b.removeAttribute('aria-current'); });
+        arrows[0].disabled = x < 4; arrows[1].disabled = x > end - 4;
+      }
+      belt.addEventListener('scroll', function () { if (!tick) { tick = true; requestAnimationFrame(mark); } }, { passive: true });
+      addEventListener('resize', mark); mark();
+      /* a mouse can pull the belt; touch and trackpads already scroll it */
+      var hold = null;
+      belt.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse' || e.button) return; hold = { x: e.clientX, at: belt.scrollLeft, id: e.pointerId, far: 0, v: 0, t: e.timeStamp }; });
+      addEventListener('pointermove', function (e) {
+        if (!hold || e.pointerId !== hold.id) return;
+        var dx = e.clientX - hold.x; hold.far = Math.max(hold.far, Math.abs(dx));
+        if (hold.far > 5) { belt.classList.add('is-held'); belt.scrollLeft = hold.at - dx; }
       });
-      wireEnquire(root);
+      function drop() { if (!hold) return; var far = hold.far; hold = null; if (far > 5) setTimeout(function () { belt.classList.remove('is-held'); }, 30); }
+      addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
+      belt.addEventListener('click', function (e) { if (belt.classList.contains('is-held')) { e.preventDefault(); e.stopPropagation(); } }, true);
+      belt.addEventListener('dragstart', function (e) { e.preventDefault(); });
+      GG.wireEnquire(root);
     }
   };
 
   /* ==========================================================================
-     APPLICATIONS: the industries each company supplies
+     APPLICATIONS: each industry stands on a drill core, a round piece of the
+     same ground. Choosing another company sends the cores down and brings up new
+     ones. Pictures: assets/img/uses (made by tools/world/blender/objects.py).
      ========================================================================== */
-  function appsPanel(co) {
-    var ind = co.industries || { items: [] };
-    return h('div', { class: 'apps__set', style: { '--tint': tint(co.id) } },
-      h('figure', { class: 'apps__media' },
-        GG.img(co.image, { alt: '', sizes: '(max-width: 900px) 92vw, 420px' }),
-        h('figcaption', { class: 'apps__caption mono' },
-          h('span', { class: 'apps__dot', 'aria-hidden': 'true' }), h('span', { text: co.name }))),
-      h('div', { class: 'apps__body' },
-        h('h3', { class: 'apps__title', text: ind.title || co.name }),
-        h('ul', { class: 'apps__grid', role: 'list' },
-          ind.items.map(function (it) {
-            return h('li', { class: 'app' },
-              h('span', { class: 'app__icon', 'aria-hidden': 'true' }, GG.icon(it.icon)),
-              h('span', { class: 'app__label', text: it.label }));
-          })),
-        h('a', { class: 'link apps__link', href: co.page + '#industries' },
-          h('span', { text: co.name }), GG.icon('arrow-right'))));
-  }
-
+  GG.useImg = function (it, sizes) {
+    var n = 'assets/img/uses/' + (it.object || it.icon);
+    return h('img', { src: n + '-740.webp', srcset: n + '-370.webp 370w, ' + n + '-740.webp 740w', sizes: sizes || '(max-width: 700px) 44vw, 260px', width: 740, height: 1000, alt: '', loading: 'lazy', decoding: 'async' });
+  };
+  GG.cores = function (items) {
+    return h('ul', { class: 'cores', role: 'list', 'data-n': items.length, style: { '--n': items.length } }, items.map(function (it, i) {
+      return h('li', { class: 'core', style: { '--i': i } }, h('span', { class: 'core__label', text: it.label }), h('span', { class: 'core__well', 'aria-hidden': 'true' }, GG.useImg(it)));
+    }));
+  };
   GG.sections.apps = {
     render: function (root, C) {
       var a = C.apps, cos = GG.companies();
       root.appendChild(h('div', { class: 'container' },
-        h('div', { class: 'apps__head' },
-          GG.head(a, 'apps-title'),
-          companyTabs('apps', GG.txt(a.tabsLabel), 'apps-panel')),
-        h('div', { class: 'apps__panel', id: 'apps-panel', role: 'tabpanel', 'aria-labelledby': 'apps-tab-' + cos[0].id, tabindex: '0' },
-          appsPanel(cos[0]))));
+        h('div', { class: 'apps__head' }, GG.head(a, 'apps-title'),
+          h('div', { class: 'picks', role: 'tablist', 'aria-label': GG.txt(a.tabsLabel) }, cos.map(function (co, i) {
+            return h('button', { class: 'pick', type: 'button', role: 'tab', id: 'apps-tab-' + co.id, 'aria-controls': 'apps-panel-' + co.id, 'aria-selected': i ? 'false' : 'true', tabindex: i ? '-1' : '0' }, GG.txt(co.short));
+          }))),
+        cos.map(function (co, i) {
+          var ind = GG.deep(co.industries) || { items: [] };
+          return h('div', { class: 'apps__panel' + (i ? '' : ' is-on'), id: 'apps-panel-' + co.id, role: 'tabpanel', 'aria-labelledby': 'apps-tab-' + co.id, hidden: i ? true : null },
+            h('p', { class: 'apps__title' }, h('span', { text: ind.title || co.name }), ' ', h('a', { class: 'link', href: co.page + '#industries' }, GG.txt(co.name))),
+            GG.cores(ind.items));
+        })));
+      root.appendChild(GG.cut(11));
     },
     init: function (root) {
-      var cos = GG.companies(), panel = root.querySelector('.apps__panel');
-      GG.tabs(Array.prototype.slice.call(root.querySelectorAll('.ctab')), function (i) {
-        swap(panel, appsPanel(cos[i]), 'apps-tab-' + cos[i].id);
+      var panels = all(root, '.apps__panel'), now = 0, busy = 0;
+      GG.tabs(all(root, '.pick'), function (i) {
+        var from = panels[now]; now = i; clearTimeout(busy);
+        from.classList.remove('is-on');
+        busy = setTimeout(function () {
+          panels.forEach(function (p, k) { p.hidden = k !== now; p.classList.remove('is-on'); });
+          void panels[now].offsetWidth; panels[now].classList.add('is-on');
+        }, GG.reduced() ? 0 : 260);
       });
+      /* the first cores wait underground until the section is on screen */
+      if ('IntersectionObserver' in window && !GG.reduced()) {
+        var stage = panels[0].querySelector('.cores'); root.classList.add('is-under');
+        var io = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { root.classList.remove('is-under'); io.disconnect(); } }, { rootMargin: '0px 0px -22% 0px' });
+        io.observe(stage);
+      }
     }
   };
 
   /* ==========================================================================
-     GROUP STRENGTH: the chain from quarry to customer, and the numbers
+     GROUP STRENGTH: six steps. The island lights the companies that do each one.
      ========================================================================== */
   GG.sections.strength = {
     render: function (root, C) {
-      var s = C.strength;
-      var stats = GG.deep(s.stats) || [];
-
-      var chain = h('div', { class: 'chain' },
-        h('span', { class: 'chain__line', 'aria-hidden': 'true' }, h('span', { class: 'chain__fill' })),
-        h('ol', { class: 'chain__steps', role: 'list' },
-          s.chain.map(function (st, i) {
-            return h('li', { class: 'chain__step', style: { '--i': i } },
-              h('span', { class: 'chain__node', 'aria-hidden': 'true' }, GG.icon(st.icon)),
-              h('h3', { class: 'chain__title', text: st.title }),
-              h('p', { class: 'chain__text', text: st.text }),
-              h('p', { class: 'chain__by' },
-                h('span', { class: 'sr-only', text: GG.txt(s.chainLabel) + ': ' }),
-                st.by.map(function (id, k) {
-                  var co = GG.company(id);
-                  return h('span', { class: 'chain__co', style: { '--tint': tint(id) } },
-                    h('span', { class: 'chain__dot', 'aria-hidden': 'true' }),
-                    h('span', { text: co ? co.short : id }),
-                    k < st.by.length - 1 ? h('span', { class: 'sr-only' }, ',') : null);
-                })));
-          })));
-
-      var numbers = h('div', { class: 'gstats-wrap' },
-        h('h3', { class: 'gstats__title mono', text: s.statsLabel }),
-        h('dl', { class: 'gstats', 'data-reveal': '', sample: s.stats },
-          stats.map(function (st) {
-            var v = GG.fmt(st.value);
-            return h('div', { class: 'gstat' },
-              h('dt', { class: 'gstat__label' },
-                st.icon ? h('span', { class: 'gstat__icon', 'aria-hidden': 'true' }, GG.icon(st.icon)) : null,
-                h('span', { text: st.label })),
-              h('dd', { class: 'gstat__value' },
-                h('span', { class: 'gstat__num', 'data-to': v.text, 'data-suffix': st.suffix || '' }, GG.num(v.text) + (st.suffix || ''))));
-          })));
-
-      root.appendChild(h('div', { class: 'container' },
-        GG.head(s, 'strength-title', { cls: 'strength__head' }),
-        chain,
-        numbers));
+      var s = C.strength, stats = GG.deep(s.stats) || [], n = s.chain.length;
+      root.appendChild(h('div', { class: 'strength__win', style: { '--n': n } },
+        h('div', { class: 'strength__pin' }, h('div', { class: 'container' },
+          GG.head(s, 'strength-title'),
+          h('ol', { class: 'steps', role: 'list' }, s.chain.map(function (st, i) {
+            return h('li', { class: 'step' + (i ? '' : ' is-on') },
+              h('h3', { class: 'step__name' }, h('button', { type: 'button', 'data-i': i, text: st.title })),
+              h('div', { class: 'step__more' }, h('div', null,
+                h('p', { text: st.text }),
+                h('p', { class: 'step__by' }, h('span', { class: 'sr-only' }, GG.txt(s.chainLabel) + ': '), st.by.map(function (id) { var co = GG.company(id); return co ? GG.txt(co.short) : id; }).join(', ')))));
+          })))),
+        s.chain.map(function (_, i) { return h('i', { class: 'strength__at', style: { '--i': i } }); })));
+      root.appendChild(h('div', { class: 'numbers section' }, h('div', { class: 'container' },
+        h('h3', { class: 'numbers__title', text: s.statsLabel }),
+        h('dl', { class: 'numbers__list', sample: s.stats }, stats.map(function (st) {
+          var v = GG.fmt(st.value), suffix = st.suffix || '';
+          return h('div', { class: 'number' },
+            h('dt', { text: st.label }),
+            h('dd', null, h('span', { 'data-to': v.text }, GG.num(v.text)), suffix ? h('small', null, suffix.trim()) : null));
+        })))));
     },
-
-    init: function (root) {
-      var phone = matchMedia('(max-width: 900px)');
-      GG.scrollLine({
-        track: root.querySelector('.chain'),
-        fill: root.querySelector('.chain__fill'),
-        steps: Array.prototype.slice.call(root.querySelectorAll('.chain__step')),
-        vertical: function () { return phone.matches; }
+    init: function (root, C) {
+      var win = root.querySelector('.strength__win'), at = all(root, '.strength__at'), steps = all(root, '.step'), chain = C.strength.chain;
+      var line = at.map(function (el, i) {
+        var by = S.ORDER.map(function (id) { return chain[i].by.indexOf(id) > -1 ? 1 : 0; });
+        return { el: el, a: 0, v: 0, hold: .3, state: {
+          shot: { az: 18 + i * 24, el: 33, w: 32, h: 19, y: .2, sx: .36, sy: -.04, hz: -.44, hw: .14, sky: .3 }, tall: { w: 23, h: 15, sx: 0, sy: .46, el: 34, hz: -.42 },
+          mood: 'night', slide: by.map(function (b) { return b ? 1.5 : 0; }), lift: by.map(function (b) { return b ? .55 : 0; }), hot: by, dim: by.map(function (b) { return b ? 0 : .72; }), tone: 'dark' } };
+      });
+      S.window(win, { scene: 'island', stops: line, tone: function () { return 'dark'; }, live: function (world) {
+        var i = Math.max(0, Math.min(steps.length - 1, Math.round(this.at || 0)));
+        world.want.lamps = null; if (this.cur !== i) { this.cur = i; steps.forEach(function (s, k) { s.classList.toggle('is-on', k === i); }); }
+      } });
+      root.addEventListener('click', function (e) {
+        var b = e.target.closest('.step button'); if (!b) return;
+        var m = at[+b.getAttribute('data-i')]; window.scrollTo({ top: m.getBoundingClientRect().top + window.scrollY + 4, behavior: GG.reduced() ? 'auto' : 'smooth' });
       });
       if (!('IntersectionObserver' in window)) return;
-      var io = new IntersectionObserver(function (entries) {
-        entries.forEach(function (e) {
-          if (!e.isIntersecting) return;
-          io.unobserve(e.target);
-          var el = e.target;
-          setTimeout(function () { GG.countUp(el, el.getAttribute('data-to'), { suffix: el.getAttribute('data-suffix') }); }, 200);
-        });
-      }, { threshold: 0.6 });
-      root.querySelectorAll('.gstat__num').forEach(function (el) { io.observe(el); });
-      GG.pauseOffscreen([root]);
+      var io = new IntersectionObserver(function (en) { en.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); GG.countUp(e.target, e.target.getAttribute('data-to')); } }); }, { threshold: .6 });
+      all(root, '[data-to]').forEach(function (el) { io.observe(el); });
     }
   };
 
@@ -328,85 +217,16 @@
      ========================================================================== */
   GG.sections.values = {
     render: function (root, C) {
-      var v = C.values;
-      var items = GG.deep(v.items) || [];
-      root.appendChild(h('div', { class: 'container vals' },
-        h('div', { class: 'vals__top', 'data-reveal': '' },
-          h('p', { class: 'kicker vals__kicker', text: v.kicker }),
-          h('div', { class: 'vals__vision' },
-            h('p', { class: 'vals__label mono', text: v.vision.label }),
-            h('h2', { class: 'vals__statement', id: 'values-title', text: v.vision.text })),
-          h('div', { class: 'vals__mission' },
-            h('p', { class: 'vals__label mono', text: v.mission.label }),
-            h('p', { class: 'vals__mission-text', text: v.mission.text }))),
-        h('h3', { class: 'vals__title mono', text: v.valuesTitle }),
-        h('ul', { class: 'vals__list', role: 'list', 'data-reveal': '', sample: v.items },
-          items.map(function (it, i) {
-            return h('li', { class: 'val' },
-              h('span', { class: 'val__top', 'aria-hidden': 'true' },
-                h('span', { class: 'val__icon' }, GG.icon(it.icon)),
-                h('span', { class: 'val__num mono', text: pad(i + 1) })),
-              h('h4', { class: 'val__title', text: it.title }),
-              h('p', { class: 'val__text', text: it.text }));
-          }))));
-    }
-  };
-
-  /* ==========================================================================
-     WHERE WE WORK: the map of the group's sites, and its markets
-     ========================================================================== */
-  GG.sections.presence = {
-    render: function (root, C) {
-      var p = C.presence;
-      var sites = GG.deep(p.sites) || [];
-
-      /* a market: its title and list; with an icon and a count it becomes a
-         reach card (icon, title, "9 states", then the list) */
-      function list(title, items, note, reach) {
-        var heading = h('h3', { class: 'pmk__title mono', text: title });
-        return h('div', { class: 'pmk' + (reach ? ' pmk--reach' : '') },
-          reach
-            ? h('div', { class: 'pmk__head' },
-                h('span', { class: 'pmk__badge', 'aria-hidden': 'true' }, GG.icon(reach.icon)),
-                h('div', { class: 'pmk__heading' }, heading,
-                  reach.count ? h('p', { class: 'pmk__count', text: reach.count }) : null))
-            : heading,
-          h('ul', { class: 'pmk__chips', role: 'list', sample: items },
-            (GG.deep(items) || []).map(function (t) { return h('li', { class: 'chip-tag', text: t }); })),
-          note ? h('p', { class: 'pmk__note', text: note }) : null);
-      }
-
-      var map = h('figure', { class: 'pmap', 'data-reveal': '' },
-        h('div', { class: 'pmap__frame' },
-          GG.img(p.map, { width: 800, height: 600, cls: 'pmap__img' }),
-          sites.map(function (s, i) {
-            return h('span', {
-              class: 'pmap__pin' + (s.company === 'port' ? ' is-port' : '') + (s.company === 'group' ? ' is-home' : ''),
-              style: { left: s.x + '%', top: s.y + '%', '--tint': tint(s.company), '--i': i }, 'aria-hidden': 'true'
-            }, String(i + 1));
-          })),
-        h('figcaption', { class: 'pmap__legend' },
-          h('ol', { class: 'pmap__list', role: 'list', sample: p.sites },
-            sites.map(function (s, i) {
-              return h('li', { style: { '--tint': tint(s.company) } },
-                h('span', { class: 'pmap__key', 'aria-hidden': 'true' }, String(i + 1)),
-                h('span', { class: 'pmap__site' }, h('strong', { text: s.label }), h('span', { text: s.place })));
-            }))));
-
-      var markets = h('div', { class: 'presence__markets', 'data-reveal': '' },
-        list(p.indiaTitle, p.states, null, p.indiaIcon ? { icon: p.indiaIcon, count: p.indiaCount } : null),
-        list(p.exportTitle, p.countries, p.exportNote, p.exportIcon ? { icon: p.exportIcon, count: p.exportCount } : null),
-        h('div', { class: 'pmk' },
-          h('h3', { class: 'pmk__title mono', text: p.industriesTitle }),
-          h('ul', { class: 'pmk__inds', role: 'list' },
-            p.industries.map(function (it) {
-              return h('li', null, h('span', { class: 'pmk__icon', 'aria-hidden': 'true' }, GG.icon(it.icon)), h('span', { text: it.label }));
-            }))));
-
-      root.appendChild(h('div', { class: 'container' },
-        GG.head(p, 'presence-title'),
-        h('div', { class: 'presence__grid' }, map, markets)));
-      GG.pauseOffscreen([root]);
+      var v = C.values, items = GG.deep(v.items) || [];
+      root.appendChild(h('div', { class: 'container values__in' },
+        h('p', { class: 'values__label', text: v.vision.label }),
+        h('h2', { class: 'values__vision', id: 'values-title', text: v.vision.text, 'data-reveal': 'rise' }),
+        h('p', { class: 'values__label', text: v.mission.label }),
+        h('p', { class: 'values__mission', text: v.mission.text }),
+        h('h3', { class: 'values__label', text: v.valuesTitle }),
+        h('ul', { class: 'values__list', role: 'list', sample: v.items }, items.map(function (it) {
+          return h('li', null, h('h4', { text: it.title }), h('p', { text: it.text }));
+        }))));
     }
   };
 })();

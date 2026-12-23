@@ -1,17 +1,35 @@
 /* ==========================================================================
    GHANSHYAM GROUP: BRAND TOKENS
    The whole visual system lives here. Change a value once and every page
-   and section follows. Documented in brand.html (the brand guidelines page).
+   follows. Documented in brand.html.
 
-   The palette is built from the logo's own colours:
-     Emerald  #0B7453  the G, the GHANSHYAM wordmark and the branch label
-     Gold     #D9A21F  the sand wave, the rules and the peaks in the A's
+   Where the colours come from:
+     Emerald and Gold   the logo
+     Salt, Sky, Dawn    the white salt desert of Kutch at sunrise
+     Ink and Night      the same desert after dark
    ========================================================================== */
+
+/* Both fonts are served from this site (assets/fonts), so no visitor's
+   browser has to ask anyone else for them. */
+@font-face {
+  font-family: "Mona Sans";
+  src: url("../fonts/mona-sans.woff2") format("woff2");
+  font-weight: 200 900;
+  font-stretch: 75% 125%;
+  font-display: swap;
+}
+/* the logo's own typeface: only for the label under GHANSHYAM */
+@font-face {
+  font-family: "Montserrat";
+  src: url("../fonts/montserrat-500.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
 
 :root {
   color-scheme: light;
 
-  /* ---- The logo colours ------------------------------------------------------ */
+  /* ---- The logo colours (fixed) ---------------------------------------------- */
   --logo-ink: #0B7453;        /* Emerald: the G, GHANSHYAM and the label */
   --logo-ink-light: #0E8A63;  /* the G's soft gradient */
   --logo-ink-deep: #075C42;
@@ -24,122 +42,88 @@
   --logo-wave-rev: #E7B93B;   /* on dark surfaces: Gold, lifted */
   --logo-label-rev: #F3F5F0;
 
-  /* ---- Site palette, "Strata": warm Kutch stone around the logo's colours ----- */
-  --canvas: #F2F1EC;          /* Limestone: page background (never pure white) */
-  --canvas-deep: #E9E7E1;     /* quiet bands */
-  --panel: #E7E4DD;           /* Kaolin: raised areas and alternate sections */
-  --panel-raised: #FBFAF7;    /* the brightest surface, for cards */
-  --text-primary: #14241D;    /* Forest Ink: headlines and body (14:1) */
-  --text-secondary: #46574E;  /* Moss: supporting text (6.5:1) */
-  --text-tertiary: #56665D;   /* small print only (5.1:1 on Limestone) */
-  --accent: #0B7453;          /* Emerald (logo): the CTA, focus and rare emphasis (5.1:1) */
-  --accent-hover: #085B41;
-  --accent-muted: rgba(11, 116, 83, 0.14);
-  --accent-glow: rgba(11, 116, 83, 0.28);
-  --on-accent: #F7F9F6;
-  --gold: #D9A21F;            /* Gold (logo): small marks and rules only, never body text */
+  /* ---- The page ---------------------------------------------------------------- */
+  --salt: #F4F7F8;            /* the page: cool, clean white salt */
+  --salt-2: #E8EEF0;          /* a quieter band of it */
+  --paper: #FFFFFF;           /* forms and cards */
+  --ink: #0A2A32;             /* headlines and text (14:1 on Salt) */
+  --ink-2: #40595F;           /* supporting text (6.7:1) */
+  --ink-3: #566D74;           /* small print (5:1) */
+  --emerald: #0B7453;         /* buttons, links, focus */
+  --emerald-deep: #075840;
+  --emerald-soft: #DDEDE6;
+  --gold: #D9A21F;            /* small marks and lines, never body text */
+  --gold-bright: #F2C659;
+  --dawn: #FFDCC2;
+  --sky: #9CC6EE;
 
-  /* Dark surfaces: testimonials band and footer */
-  --slate-900: #12231C;
-  --slate-800: #1A3128;
-  --slate-700: #274136;
-  --basalt: #0C1813;          /* the darkest band: journey, strength, footer edge */
-  --on-dark: #EEF2EE;
-  --on-dark-2: #A7B7AE;
-  --accent-on-dark: #5CCFA4;  /* Emerald, lifted for dark surfaces (8:1) */
+  /* the same place at night */
+  --night: #061A24;
+  --night-2: #0B2B38;
+  --night-3: #12404C;
+  --on-night: #EEF6F5;
+  --on-night-2: #A8C1C6;
+  --mint: #7FE0BC;            /* Emerald, lifted for dark surfaces */
 
-  /* Lines */
-  --line: rgba(20, 36, 29, 0.12);         /* decorative hairlines */
-  --line-strong: #6E7F76;                 /* interactive borders, 3:1 or better */
-  --line-on-dark: rgba(238, 242, 238, 0.14);
+  --line: rgba(10, 42, 50, 0.14);
+  --line-strong: #6A8087;     /* the edge of anything you can press or type in (3:1) */
+  --line-night: rgba(238, 246, 245, 0.18);
 
-  /* ---- Strata: the mineral layers of the quarry wall (the brand's signature).
-     Decorative only: the thin five-colour rule, the footer edge, dividers. */
-  --ochre: #B8891A;           /* Kutch ochre, warmed toward the logo's gold: small accents */
+  /* ---- The five beds of rock under the island ----------------------------------- */
   --stratum-1: #F1EDE3;       /* white silica */
   --stratum-2: #E3D3B4;       /* cream kaolin */
   --stratum-3: #D6AFA2;       /* pink feldspar */
   --stratum-4: #98A0A1;       /* grey stone */
   --stratum-5: #6E6B43;       /* olive topsoil */
   --strata: linear-gradient(90deg, var(--stratum-1) 0 20%, var(--stratum-2) 20% 40%, var(--stratum-3) 40% 60%, var(--stratum-4) 60% 80%, var(--stratum-5) 80% 100%);
+  /* the same ground, seen from the side: thin beds of rock under a sheet */
+  --beds: linear-gradient(#F3ECDD 0 24%, #D09A50 24% 37%, #E9D6B2 37% 56%, #CF8F78 56% 71%, #A9B0B1 71% 88%, #7F888A 88%);
 
-  /* ---- Company tints: small decorative markers only (dots, layers, card edges) */
+  /* one marker colour per company: dots, thin lines, nothing larger */
   --tint-group: #0B7453;
-  --tint-silica: #0B7453;      /* Emerald */
-  --tint-kaolin: #7E5F4A;      /* China clay */
-  --tint-minerals: #574F86;    /* Feldspar */
-  --tint-processors: #355A74;  /* Mill steel */
-  --tint-farm: #3F6B2E;        /* Field green */
+  --tint-silica: #0B7453;
+  --tint-kaolin: #7E5F4A;
+  --tint-minerals: #574F86;
+  --tint-processors: #355A74;
+  --tint-farm: #3F6B2E;
 
-  /* ---- Typography ------------------------------------------------------------- */
-  --font-display: "Montserrat", "Helvetica Neue", Arial, system-ui, sans-serif;  /* the logo's typeface */
-  --font-body: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
-  --display-stretch: 100%;
-
-  --fs-hero: clamp(2.8rem, 1.1rem + 5.4vw, 6.6rem);
-  --fs-h1: clamp(2.3rem, 1.2rem + 3.8vw, 4.8rem);
-  --fs-h2: clamp(2rem, 1.1rem + 2.9vw, 4rem);
-  --fs-h3: clamp(1.25rem, 1rem + 0.8vw, 1.75rem);
-  --fs-h4: clamp(1.05rem, 0.98rem + 0.3vw, 1.25rem);
-  --fs-lede: clamp(1.1rem, 1rem + 0.35vw, 1.3rem);
+  /* ---- Type: one family, Mona Sans, wide and strong for headlines ----------------- */
+  --font: "Mona Sans", "Helvetica Neue", Arial, system-ui, sans-serif;
+  --font-body: var(--font);
+  --font-display: var(--font);
+  --fs-hero: clamp(3.15rem, 10.1vw, 10.6rem);
+  --fs-h1: clamp(2.7rem, 7.4vw, 7.6rem);
+  --fs-h2: clamp(2.2rem, 5.1vw, 5.1rem);
+  --fs-h3: clamp(1.45rem, 2.3vw, 2.2rem);
+  --fs-h4: clamp(1.12rem, 1.3vw, 1.3rem);
+  --fs-lede: clamp(1.12rem, 1.45vw, 1.42rem);
   --fs-body: 1.0625rem;
   --fs-small: 0.9375rem;
-  --fs-mono: 0.8125rem;
-  --fs-micro: 0.75rem;
+  --fs-micro: 0.8125rem;
 
-  --lh-tight: 1.06;
-  --lh-snug: 1.18;
-  --lh-body: 1.6;
-  --track-display: -0.022em;
-  --track-mono: 0.08em;
-  --track-caps: 0.16em;
+  /* ---- Space and shape ---------------------------------------------------------- */
+  --gutter: clamp(18px, 4.2vw, 72px);
+  --wide: 1560px;
+  --section-y: clamp(5rem, 11vw, 11.5rem);
+  --r-s: 8px;
+  --r-m: 14px;
+  --r-l: 26px;
+  --nav-h: 84px;
 
-  /* ---- Space, size, shape -------------------------------------------------- */
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-5: 1.5rem;
-  --space-6: 2rem;
-  --space-7: 3rem;
-  --space-8: 4rem;
-  --space-9: 6rem;
-  --space-10: 8rem;
-  --section-y: clamp(4.5rem, 3rem + 6.5vw, 10rem);
+  --shadow-1: 0 1px 2px rgba(10, 42, 50, 0.06), 0 10px 30px rgba(10, 42, 50, 0.07);
+  --shadow-2: 0 2px 6px rgba(10, 42, 50, 0.07), 0 30px 70px rgba(10, 42, 50, 0.16);
 
-  --gutter: clamp(16px, 4vw, 48px);
-  --container: 1280px;
-  --container-narrow: 860px;
-
-  --radius-s: 6px;
-  --radius-m: 12px;
-  --radius-l: 20px;
-  --radius-pill: 999px;
-
-  --shadow-1: 0 1px 2px rgba(18, 35, 28, 0.06), 0 6px 18px rgba(18, 35, 28, 0.06);
-  --shadow-2: 0 2px 6px rgba(18, 35, 28, 0.07), 0 22px 54px rgba(18, 35, 28, 0.12);
-  --shadow-3: 0 4px 10px rgba(18, 35, 28, 0.08), 0 40px 90px rgba(18, 35, 28, 0.18);
-
-  /* ---- Motion: two curves, used everywhere ----------------------------------- */
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);      /* arrivals */
-  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);   /* state changes */
+  /* ---- Movement: things rise out of the ground and settle ---------------------------- */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --dur-1: 180ms;
-  --dur-2: 360ms;
-  --dur-3: 720ms;
-  --dur-4: 1100ms;
-  --stagger: 90ms;
+  --dur-2: 420ms;
+  --dur-3: 900ms;
 
-  /* Hero legibility (light world: dark text over bright footage) */
-  --tshadow-light: 0 1px 1px rgba(242, 241, 236, 0.75), 0 0 14px rgba(242, 241, 236, 0.5);
-  --scrim-light: 242, 241, 236;
-
-  /* ---- The WhatsApp button's corner (footer.css) --------------------------------
-     Anything resting in the bottom right of a first screen keeps clear of it. */
+  /* the round buttons in the two bottom corners */
   --fab-size: 56px;
-  --fab-inset: 24px;                                             /* from the right and bottom edges */
-  --fab-clear: calc(var(--fab-size) + var(--fab-inset) + 12px);   /* the height of its corner */
+  --fab-inset: 24px;
+  --fab-clear: calc(var(--fab-size) + var(--fab-inset) + 16px);
 }
-@media (max-width: 720px), (max-height: 560px) {
-  :root { --fab-size: 52px; --fab-inset: 16px; }
-}
+@media (max-width: 900px) { :root { --nav-h: 68px; } }
+@media (max-width: 720px), (max-height: 560px) { :root { --fab-size: 52px; --fab-inset: 16px; } }

@@ -1,0 +1,60 @@
+/* ==========================================================================
+   LEADERSHIP, TESTIMONIALS, RESPONSIBILITY
+   ========================================================================== */
+.team { margin-top: clamp(2.4rem, 5.5vw, 5.5rem); border-bottom: 2px solid var(--ink); }
+.person { position: relative; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: center; gap: .4rem clamp(20px, 4vw, 72px); padding-block: clamp(1.3rem, 2.5vw, 2.5rem); border-top: 2px solid var(--ink); isolation: isolate; }
+.person::before { content: ""; position: absolute; z-index: -1; inset: -2px calc(var(--gutter) * -.5) 0; background: linear-gradient(var(--gold-bright), var(--gold)); clip-path: inset(100% 0 0 0); transition: clip-path .55s var(--ease-out); }
+@media (hover: hover) { .person:hover::before { clip-path: inset(0); } }
+.person.has-photo { grid-template-columns: 150px minmax(0, 6fr) minmax(0, 5fr); }
+.person__photo img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--r-s); }
+.person__name { font-size: clamp(2.3rem, 5.9vw, 6.1rem); font-weight: 680; font-stretch: 112%; letter-spacing: -0.045em; line-height: .96; }
+.person__role { font-size: clamp(1.12rem, 1.4vw, 1.35rem); font-weight: 640; letter-spacing: -0.015em; }
+.person__about { max-width: 27rem; }
+.person__about p + p { padding-top: .2rem; }
+@media (max-width: 760px) { .person, .person.has-photo { grid-template-columns: 1fr; } .person__photo { width: 120px; } }
+
+/* ---- Testimonials: the sky before the day begins ------------------------------------------- */
+.testimonials { background: linear-gradient(#7FB3E6 0, #B9D6F0 26%, #FFDCC2 66%, #F8EDE3 86%, var(--salt) 100%); }
+.said__title { font-size: var(--fs-h4); font-weight: 620; letter-spacing: -0.015em; }
+.said { display: grid; margin-top: clamp(1.4rem, 3vw, 3rem); touch-action: pan-y; }
+.quote { grid-area: 1 / 1; display: grid; align-content: space-between; gap: clamp(1.4rem, 3vw, 3rem); visibility: hidden; opacity: 0; transition: opacity .3s linear, visibility 0s .3s; }
+.quote.is-on { visibility: visible; opacity: 1; transition: opacity .3s linear .2s, visibility 0s .2s; }
+.quote blockquote { font-size: clamp(1.9rem, 5.1vw, 5.3rem); font-weight: 670; font-stretch: 110%; letter-spacing: -0.042em; line-height: 1.02; text-wrap: balance; }
+.qw { display: inline-block; transform: translateY(.36em); transition: transform .9s var(--ease-out); transition-delay: calc(.18s + var(--i) * 14ms); }
+.quote.is-on .qw { transform: none; }
+.quote figcaption { display: flex; align-items: center; gap: 1.3rem; }
+.quote figcaption img { width: clamp(104px, 13vw, 190px); }
+.quote figcaption div { display: grid; line-height: 1.4; }
+.quote strong { font-size: 1.18rem; font-weight: 660; letter-spacing: -0.015em; }
+.quote__co { color: var(--emerald-deep); font-weight: 600; }
+.said__move { display: flex; align-items: center; gap: 10px; margin-top: clamp(1.4rem, 2.6vw, 2.4rem); }
+.said__count { padding-left: .8rem; font-weight: 600; }
+.clients { margin-top: clamp(4rem, 9vw, 9rem); }
+.clients__title { font-size: var(--fs-h3); font-weight: 640; font-stretch: 106%; letter-spacing: -0.024em; line-height: 1.15; max-width: 26em; }
+.clients__list { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 clamp(16px, 2.4vw, 40px); margin-top: 1.4rem; }
+.clients__list li { display: grid; align-content: start; min-height: 84px; padding: .8rem 0; border-top: 2px solid var(--ink); }
+.clients__list strong { font-weight: 640; font-size: 1.12rem; letter-spacing: -0.015em; }
+.clients__list span { color: var(--ink-2); }
+.clients__list img { max-height: 46px; width: auto; }
+@media (max-width: 760px) { .clients__list { grid-template-columns: 1fr 1fr; } }
+@media (prefers-reduced-motion: reduce) { .quote, .qw, .person::before { transition: none !important; } }
+
+/* ---- Responsibility ----------------------------------------------------------------------------- */
+.csr { position: relative; }
+.csr__head { min-height: 100svh; display: flex; align-items: center; }
+.csr__head .section-head { max-width: min(40rem, 46vw); }
+.csr__head .lede { color: var(--ink); font-weight: 480; max-width: 29rem; }
+.good { min-height: 78svh; max-width: min(33rem, 42vw); display: flex; flex-direction: column; justify-content: center; }
+.good:last-child { min-height: 96svh; }
+.good__n strong { display: block; font-size: clamp(4.6rem, 12.4vw, 13rem); font-weight: 700; font-stretch: 112%; letter-spacing: -0.062em; line-height: .86; margin-left: -.05em; white-space: nowrap; }
+.good__n span { display: block; padding-top: .8rem; font-size: clamp(1.2rem, 1.9vw, 1.8rem); font-weight: 640; letter-spacing: -0.024em; line-height: 1.15; }
+.good__title { padding-top: 1.5rem; font-size: var(--fs-h4); font-weight: 640; letter-spacing: -0.014em; }
+.good__text { padding-top: .25rem; font-weight: 470; }
+@media (max-aspect-ratio: 82/100) {
+  .csr__head { align-items: flex-end; padding-bottom: 7svh; }
+  .csr__head .section-head, .good { max-width: 36rem; }
+  .good, .good:last-child { justify-content: flex-end; min-height: 132svh; }
+  .good__in { position: sticky; bottom: 11svh; }
+}
+.no-3d .csr__win { background: linear-gradient(90deg, rgba(253, 243, 220, .95) 24%, rgba(253, 243, 220, 0) 66%), url("../../img/world/farm.webp") center / cover fixed no-repeat; }
+.no-3d .csr__head, .no-3d .good { min-height: 0; padding-block: 3.4rem; }

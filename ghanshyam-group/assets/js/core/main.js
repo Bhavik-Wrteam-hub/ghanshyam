@@ -1,6 +1,6 @@
 /* ==========================================================================
    START: render every section from site-content.js, then wire behaviour.
-   Each section script registers GG.sections.<name> = { render, init, enhance }.
+   Each section script registers GG.sections.<name> = { render, init }.
 
    Every page uses this same file. <body data-company="kaolin"> marks a
    company's own page; without it the page is the group's homepage.
@@ -15,8 +15,8 @@
   /* A typo in site-content.js (a missing comma, quote or bracket) stops that
      file from loading. Say so plainly instead of showing an empty page. */
   if (!GG || !C) {
-    if (GG && GG.finishLoader) GG.finishLoader();
-    document.body.classList.add('is-ready');
+    var ldr = document.querySelector('.loader'); if (ldr) ldr.remove();
+    document.documentElement.classList.add('is-open');
     var main = document.getElementById('main') || document.body;
     var box = document.createElement('div');
     box.className = 'load-error';
@@ -44,13 +44,13 @@
 
   var mounts = Array.prototype.slice.call(document.querySelectorAll('[data-section]'));
 
-  function each(phase, extra) {
+  function each(phase) {
     mounts = mounts.filter(function (el) {
       var name = el.getAttribute('data-section');
       var s = GG.sections[name];
       if (!s || typeof s[phase] !== 'function') return true;
       try {
-        if (s[phase](el, C, extra) === false && phase === 'render') { el.remove(); return false; }
+        if (s[phase](el, C) === false && phase === 'render') { el.remove(); return false; }
       } catch (err) {
         console.error('[' + name + '] ' + phase + ' failed', err);
       }
@@ -76,11 +76,12 @@
     if (target) requestAnimationFrame(function () { target.scrollIntoView(); });
   }
 
-  requestAnimationFrame(function () { GG.finishLoader(); document.body.classList.add('is-ready'); });
+  /* The 3D world: all five companies on the homepage, one on each company's page */
+  if (GG.stage) GG.stage.start(company ? [company.id] : GG.stage.ORDER, company ? {} : { open: !location.hash, plaza: true });
 
   /* A row of cards you swipe on a phone can also be reached and moved by keyboard */
   function swipeRows() {
-    document.querySelectorAll('.team, .clients__list').forEach(function (el) {
+    document.querySelectorAll('[data-swipe]').forEach(function (el) {
       if (el.scrollWidth > el.clientWidth + 1) el.setAttribute('tabindex', '0');
       else el.removeAttribute('tabindex');
     });
@@ -88,7 +89,4 @@
   swipeRows();
   var swipeT = null;
   addEventListener('resize', function () { clearTimeout(swipeT); swipeT = setTimeout(swipeRows, 200); });
-
-  /* Motion-powered enhancements run once the library arrives (or never, safely) */
-  GG.whenMotion(function (M) { each('enhance', M); });
 })();

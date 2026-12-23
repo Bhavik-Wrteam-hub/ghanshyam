@@ -1,164 +1,98 @@
-/* OUR JOURNEY: the growth timeline, told down one line.
-   - As the visitor scrolls, a stream of sand runs down the line
-     (core/sand-stream.js) and lights each year as it reaches it.
-   - The years alternate left and right. Big moments carry a photo or a
-     looping clip beside them; the smaller steps are text only.
-   - The year a company began says so, with how many companies the group
-     had then, and links to that company's page.
-   - The line ends at "Today", at the group's seal: the group as it stands,
-     with all five companies.
-   - On phones the line opens with the years a company began, and one button
-     shows every year, so the section stays short and nothing is lost.
-   Words and media: journey in site-content.js. */
+/* OUR JOURNEY: every year is a layer of sand in one glass column. As the page
+   scrolls, the sand pours and the column fills, from 1996 to today.
+   - Each year is an ordinary block of text, so it also reads without the 3D.
+   - The year a company began says so, shows its piece of the island and links
+     to its page.
+   - On phones the story opens with the founding years; one button shows all.
+   Words: journey in site-content.js. The column: tools/world/src/column.js. */
 (function () {
   'use strict';
-  var GG = window.GG, h = GG.h;
-
-  /* achievements under the timeline */
-  function achievements(a) {
-    if (!a) return null;
-    var list = GG.deep(a.items) || [];
-    return h('div', { class: 'jr-awards' },
-      h('h3', { class: 'jr-awards__title kicker', text: a.title }),
-      h('ul', { class: 'jr-awards__list', role: 'list', 'data-reveal': '', 'data-sample': GG.hasS(a.items) ? '' : null },
-        list.map(function (it) {
-          return h('li', { class: 'award' },
-            h('span', { class: 'award__top' },
-              h('span', { class: 'award__icon', 'aria-hidden': 'true' }, GG.icon(it.icon)),
-              h('span', { class: 'award__year mono', text: it.year })),
-            h('h4', { class: 'award__title', text: it.title }),
-            h('p', { class: 'award__text', text: it.text }));
-        })));
-  }
+  var GG = window.GG, h = GG.h, S = GG.stage;
+  /* one layer of sand per year: its colour comes from what that year was about */
+  var SAND = ['#d9a698', '#f3efe4', '#ead7b4', '#f6f2e8', '#a9b8bd', '#c98f86', '#efe4c9', '#7d5b34', '#f7f4ec', '#d8c08a', '#e9eef0', '#0f7a58'];
+  var DEEP = [.62, .70, .55, .60, .66, .50, .58, .62, .72, .50, .56, .34];
 
   function yearOf(v) { return parseInt(GG.txt(v), 10); }
-  function tint(id) { return 'var(--tint-' + id + ')'; }
+  function linear(c) { return c <= .04045 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4); }
 
-  /* a photo, or a short looping clip (it plays only while on screen) */
-  function media(m, cls) {
-    if (!m) return null;
-    if (m.video) {
-      return h('figure', { class: 'jt-media ' + (cls || ''), role: 'img', 'aria-label': GG.txt(m.alt) },
-        GG.loop(m, { cls: 'jt-media__video' }));
-    }
-    return h('figure', { class: 'jt-media ' + (cls || '') },
-      GG.img(m, { cls: 'jt-media__img', sizes: '(max-width: 900px) 90vw, 540px' }));
-  }
-
-  /* one year on the line */
-  function row(ms, i, j, total) {
-    var co = GG.company(ms.company);
-    var year = parseInt(ms.year, 10);
-    var isNew = !!co && yearOf(co.since) === year;
+  function row(ms, j, total) {
+    var co = GG.company(ms.company), year = parseInt(ms.year, 10), isNew = !!co && yearOf(co.since) === year;
     var count = GG.companies().filter(function (c) { return yearOf(c.since) <= year; }).length;
-    var card = h('article', { class: 'jt-card' },
-      h('p', { class: 'jt-card__year' }, ms.year),
-      h('p', { class: 'jt-card__co' },
-        h('span', { class: 'jt-card__dot', 'aria-hidden': 'true' }),
-        h('span', null, co ? GG.txt(co.name) : '')),
-      isNew ? h('p', { class: 'jt-card__new' },
-        h('span', { class: 'jt-card__badge mono', text: j.newCompany }),
-        h('span', { class: 'jt-strata', 'aria-hidden': 'true' },
-          GG.companies().map(function (c, k) { return h('span', { class: k < count ? 'is-on' : null }); })),
-        h('span', { class: 'jt-card__count', text: GG.txt(j.growthCount, { count: String(count), total: String(total) }) })) : null,
-      h('h3', { class: 'jt-card__title' }, ms.title),
-      h('p', { class: 'jt-card__text' }, ms.text),
-      isNew ? h('a', { class: 'link jt-card__link', href: co.page },
-        h('span', { text: GG.txt(j.visit, { name: GG.txt(co.short) }) }), GG.icon('arrow-right')) : null);
-    return h('li', {
-      class: 'jt-row ' + (i % 2 ? 'is-right' : 'is-left') + (ms.media ? ' has-media' : ' is-beat') + (isNew ? ' is-founding' : ''),
-      style: { '--tint': tint(ms.company) }
-    },
-      card,
-      h('span', { class: 'jt-node', 'aria-hidden': 'true' }),
-      ms.media ? media(ms.media)
-        /* a smaller step: a short headline faces its card across the line */
-        : ms.theme ? h('p', { class: 'jt-theme' }, h('span', { class: 'jt-theme__year mono', 'aria-hidden': 'true' }, ms.year), h('span', null, ms.theme)) : null);
+    return h('li', { class: 'year' + (isNew ? ' is-new' : ''), 'data-year': ms.year },
+      h('h3', { class: 'year__n' }, ms.year),
+      h('h4', { class: 'year__title' }, ms.title),
+      h('p', { class: 'year__text' }, ms.text),
+      isNew ? h('div', { class: 'year__new' },
+        h('img', { src: 'assets/img/land/' + co.id + '-480.webp', width: 480, height: 360, alt: '', loading: 'lazy', decoding: 'async' }),
+        h('div', null,
+          h('p', { class: 'year__co' }, h('span', { text: j.newCompany }), h('strong', { text: co.name })),
+          h('p', { class: 'year__count', text: GG.txt(j.growthCount, { count: String(count), total: String(total) }) }),
+          h('a', { class: 'link', href: co.page }, GG.txt(j.visit, { name: GG.txt(co.short) })))) : null);
   }
 
   GG.sections.journey = {
     render: function (root, C) {
-      var j = C.journey;
-      /* years and words may hold {tokens}, such as {kaolin.since} */
-      var list = (GG.deep(j.milestones) || []).map(function (m) {
-        return { year: GG.txt(m.year), company: m.company, title: GG.txt(m.title), text: GG.txt(m.text), media: m.media, theme: m.theme ? GG.txt(m.theme) : '' };
-      });
-      var total = GG.companies().length;
-      var t = j.today;
-
-      /* on phones: the founding years first, one button for the rest */
-      var extra = list.filter(function (ms) {
-        var co = GG.company(ms.company);
-        return !(co && yearOf(co.since) === parseInt(ms.year, 10));
-      }).length;
-      var more = extra ? h('button', {
-        class: 'jt__more', type: 'button', 'aria-expanded': 'false', 'aria-controls': 'jt-rows',
-        'data-more': GG.txt(j.showAll, { count: String(list.length) }), 'data-less': GG.txt(j.showLess)
-      }, h('span', { class: 'jt__more-label', text: GG.txt(j.showAll, { count: String(list.length) }) }), GG.icon('chevron')) : null;
-
-      var today = t ? h('div', { class: 'jt-today' },
-        h('span', { class: 'jt-node jt-node--end', 'aria-hidden': 'true' }, GG.seal({ cls: 'jt-seal' })),
-        h('div', { class: 'jt-today__card' },
-          h('div', { class: 'jt-today__copy' },
-            h('p', { class: 'kicker', text: t.label }),
-            h('h3', { class: 'jt-today__title', text: t.title }),
-            h('p', { class: 'jt-today__text', text: t.text }),
-            h('ul', { class: 'jt-today__cos', role: 'list' },
-              GG.companies().map(function (co) {
-                return h('li', { style: { '--tint': tint(co.id) } },
-                  h('a', { href: co.page }, h('span', { class: 'jt-card__dot', 'aria-hidden': 'true' }), h('span', { text: co.short })));
-              }))),
-          media(t.media, 'jt-media--wide'))) : null;
-
-      root.appendChild(h('div', { class: 'container' },
-        GG.head(j, 'journey-title', { cls: 'jt-head' }),
-        h('div', { class: 'jt is-short', 'data-sample': GG.hasS(j.milestones) ? '' : null },
-          h('span', { class: 'jt__line', 'aria-hidden': 'true' }, h('span', { class: 'jt__fill' })),
-          h('ol', { class: 'jt__rows', id: 'jt-rows', role: 'list' }, list.map(function (ms, i) { return row(ms, i, j, total); })),
-          more,
-          today),
-        achievements(j.achievements)));
+      var j = C.journey, total = GG.companies().length, t = j.today;
+      var list = (GG.deep(j.milestones) || []).map(function (m) { return { year: GG.txt(m.year), company: m.company, title: GG.txt(m.title), text: GG.txt(m.text) }; });
+      root.appendChild(h('div', { class: 'journey__win' },
+        h('div', { class: 'container' },
+          h('div', { class: 'journey__head' }, GG.head(j, 'journey-title')),
+          h('div', { class: 'years is-short', id: 'years' },
+            h('ol', { class: 'years__list', role: 'list', sample: j.milestones }, list.map(function (ms) { return row(ms, j, total); })),
+            h('button', { class: 'btn btn--light years__more', type: 'button', 'aria-expanded': 'false', 'aria-controls': 'years', 'data-more': GG.txt(j.showAll, { count: String(list.length) }), 'data-less': GG.txt(j.showLess) }, GG.txt(j.showAll, { count: String(list.length) }))),
+          t ? h('div', { class: 'year year--now' },
+            h('p', { class: 'year__n', text: t.label }),
+            h('h3', { class: 'year__title', text: t.title }),
+            h('p', { class: 'year__text', text: t.text }),
+            h('ul', { class: 'year__cos', role: 'list' }, GG.companies().map(function (co) { return h('li', null, h('a', { href: co.page, text: co.short })); }))) : null),
+        h('div', { class: 'ticks', 'aria-hidden': 'true' }, list.map(function (ms) { return h('span', { class: 'tick' }, ms.year); }).concat(t ? h('span', { class: 'tick', text: t.label }) : []))));
+      var a = j.achievements;
+      if (a) root.appendChild(h('div', { class: 'awards section' }, h('div', { class: 'container' },
+        h('h3', { class: 'h2', text: a.title }),
+        h('ul', { class: 'awards__list', role: 'list', sample: a.items }, (GG.deep(a.items) || []).map(function (it) {
+          return h('li', { class: 'award' }, h('p', { class: 'award__year', text: it.year }), h('h4', { class: 'award__title', text: it.title }), h('p', { class: 'award__text', text: it.text }));
+        })))));
     },
 
     init: function (root) {
-      var track = root.querySelector('.jt');
-      var rows = Array.prototype.slice.call(root.querySelectorAll('.jt-row, .jt-today'));
-      var nodes = Array.prototype.slice.call(root.querySelectorAll('.jt-node'));
+      var win = root.querySelector('.journey__win'), years = Array.prototype.slice.call(root.querySelectorAll('.year')), ticks = Array.prototype.slice.call(root.querySelectorAll('.tick')), wrap = root.querySelector('.years');
+      var more = root.querySelector('.years__more'), n = years.length, at = [], out = {};
 
-      /* each year arrives as it scrolls in: its card from its own side */
-      if ('IntersectionObserver' in window && !GG.reduced()) {
-        var io = new IntersectionObserver(function (en) {
-          en.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } });
-        }, { rootMargin: '0px 0px -12% 0px', threshold: 0.12 });
-        rows.forEach(function (r) { io.observe(r); });
-      } else rows.forEach(function (r) { r.classList.add('is-in'); });
-      GG.reducedMQ.addEventListener('change', function (e) { if (e.matches) rows.forEach(function (r) { r.classList.add('is-in'); }); });
-
-      /* the sand: the stream lights a year as it reaches it */
-      GG.SandStream({
-        track: track,
-        line: root.querySelector('.jt__line'),
-        fill: root.querySelector('.jt__fill'),
-        stops: nodes,
-        onReach: function (i, on) { rows[i].classList.toggle('is-lit', on); }
+      more.addEventListener('click', function () {
+        var open = wrap.classList.toggle('is-short') === false;
+        more.setAttribute('aria-expanded', String(open)); more.textContent = more.getAttribute(open ? 'data-less' : 'data-more');
+        if (!open) more.scrollIntoView({ block: 'center' });
+        S.measure();
       });
 
-      /* the phone button: every year, or just the founding years */
-      var more = root.querySelector('.jt__more');
-      if (more) {
-        var label = more.querySelector('.jt__more-label');
-        more.addEventListener('click', function () {
-          var open = track.classList.toggle('is-short') === false;
-          more.setAttribute('aria-expanded', String(open));
-          label.textContent = more.getAttribute(open ? 'data-less' : 'data-more');
-          /* the rows above just changed height: keep the button where the thumb is */
-          if (!open) more.scrollIntoView({ block: 'center' });
-        });
-      }
+      /* where on the page each year stands; hidden years are poured on the way to the next */
+      S.tops.push(function () {
+        at = []; years.forEach(function (el, i) { if (el.offsetParent === null) return; var r = el.getBoundingClientRect(); at.push({ i: i, y: r.top + window.scrollY + Math.min(r.height * .5, S.H * .34) }); });
+      });
 
-      /* the clips play only while on screen; phones, data saver and "reduce motion" keep the still */
-      GG.playLoops(root);
-      GG.pauseOffscreen([root]);
+      S.window(win, {
+        scene: 'column', tone: function () { return 'dark'; },
+        open: function (world) {
+          world.open('column', years.map(function (_, i) { var c = SAND[i % SAND.length]; return { color: [1, 3, 5].map(function (k) { return linear(parseInt(c.slice(k, k + 2), 16) / 255); }), h: DEEP[i % DEEP.length] }; }));
+        },
+        frame: function (o) {
+          var s = o.scene; if (!s || !at.length) return;
+          var mid = o.y + o.H * .60, k = 0; while (k < at.length - 1 && mid >= at[k + 1].y) k++;
+          var a = at[k], b = at[k + 1], t;
+          if (mid < a.y) t = S.lerp(0, a.i + .86, S.clamp(1 - (a.y - mid) / (o.H * .9), 0, 1));
+          else if (b) t = S.lerp(a.i + .86, b.i + .86, S.clamp((mid - a.y) / (b.y - a.y), 0, 1));
+          else t = n;
+          if (b && b.i === n - 1 || !b) t = Math.min(n, t + .14 * S.clamp((mid - at[at.length - 2].y) / (at[at.length - 1].y - at[at.length - 2].y), 0, 1));
+          var last = at[at.length - 1], tall = S.portrait(), wide = S.smooth(last.y - o.H * .42, last.y + o.H * .02, mid);
+          s.want.t = t; s.want.sx = tall ? S.lerp(.66, .64, wide) : S.lerp(.40, .46, wide); s.want.w = tall ? 7.8 : Math.max(5.6, o.W / 230); s.want.wide = wide; s.want.turn = (mid - at[0].y) / o.H * 26;
+          var now = Math.min(n - 1, Math.floor(t + .001));
+          for (var i = 0; i < n; i++) {
+            s.spot(i, 1, o.W, o.H, out); var on = out.full > .5 && out.y > 60 && out.y < o.H - 20 && (!tall || wide > .5);
+            ticks[i].style.transform = 'translate(' + (out.x + (tall ? 6 : 14)).toFixed(1) + 'px,' + (out.y - Math.max(0, o.a)).toFixed(1) + 'px)'; ticks[i].classList.toggle('is-on', on); ticks[i].classList.toggle('is-now', i === now);
+          }
+          if (this.now !== now) { this.now = now; years.forEach(function (y, i) { y.classList.toggle('is-now', i === now); }); }
+        }
+      });
     }
   };
 })();

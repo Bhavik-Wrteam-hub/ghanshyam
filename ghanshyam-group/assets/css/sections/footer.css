@@ -1,211 +1,53 @@
-/* FOOTER ==================================================================== */
-.site-footer {
-  position: relative;
-  background: var(--slate-900);
-  color: var(--on-dark);
-  overflow: hidden;
-}
-.footer { padding-top: clamp(4rem, 3rem + 4vw, 7rem); }
-.footer__top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--space-6);
-  padding-bottom: clamp(3rem, 2rem + 3vw, 5rem);
-  border-bottom: 1px solid var(--line-on-dark);
-}
-.footer__statement {
-  font-family: var(--font-display);
-  font-stretch: var(--display-stretch);
-  font-weight: 700;
-  font-size: clamp(2rem, 1.2rem + 3.4vw, 4.4rem);
-  line-height: 1.02;
-  letter-spacing: -0.015em;
-  max-width: 14ch;
-}
-.site-footer .btn { --btn-bg: var(--accent-on-dark); --btn-fg: var(--slate-900); }
-.site-footer .btn:hover { --btn-bg: #7FD0CB; }
+/* ==========================================================================
+   FOOTER: the island at night, the links, the privacy notice, and the two
+   round buttons in the bottom corners.
+   ========================================================================== */
+.night { position: relative; color: var(--on-night); height: 108svh; min-height: 620px; text-align: center; overflow: hidden; }
+.night > .container { display: grid; justify-items: center; gap: clamp(1.4rem, 2.6vw, 2.4rem); padding-top: clamp(6.5rem, 15svh, 11rem); }
+.night__says { font-size: clamp(2.7rem, 8.6vw, 9rem); font-weight: 690; font-stretch: 112.5%; letter-spacing: -0.048em; line-height: .95; text-wrap: balance; }
 
-.footer__cols {
-  display: grid;
-  grid-template-columns: 1.4fr repeat(3, minmax(0, 1fr));
-  gap: var(--space-6);
-  padding-block: clamp(2.5rem, 2rem + 2vw, 4rem);
-}
-.footer__logo { display: inline-flex; text-decoration: none; border-radius: 6px; }
-.footer__logo .logo { --lw: 280px; }
-.footer__legal-name { margin-top: var(--space-4); color: var(--on-dark-2); font-size: var(--fs-small); }
-.footer__h { color: var(--on-dark-2); font-size: var(--fs-mono); font-weight: 500; font-stretch: normal; letter-spacing: var(--track-mono); margin-bottom: var(--space-4); }
-.footer__col ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
-.footer__col a, .footer__col address {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--on-dark);
-  text-decoration: none;
-  font-style: normal;
-  font-size: 0.975rem;
-  transition: color var(--dur-2);
-}
-.footer__col address { display: grid; gap: 2px; color: var(--on-dark-2); }
-.footer__col a:hover { color: var(--accent-on-dark); }
-.footer__dot { width: 8px; height: 8px; border-radius: 50%; flex: none; box-shadow: 0 0 0 2px rgba(238, 241, 239, 0.18); }
+.foot { position: relative; background: #041018; }
+.foot::before { content: ""; display: block; height: 26px; background: var(--beds); }
+.foot > .container { padding-block: clamp(3rem, 6vw, 6rem) calc(var(--fab-clear) + 4px); }
+.foot__cols { display: grid; grid-template-columns: 1.25fr 1.1fr .9fr 1.15fr; gap: 2.4rem clamp(20px, 4vw, 72px); }
+.foot__brand a { display: inline-block; }
+.foot__brand .logo { --lw: clamp(200px, 17vw, 250px); }
+.foot__h { padding-bottom: .5rem; font-size: 1.0625rem; font-weight: 520; color: var(--on-night-2); }
+.foot__cols li a { display: inline-flex; align-items: center; min-height: 40px; font-weight: 580; font-size: 1.08rem; letter-spacing: -0.012em; text-decoration: none; background: linear-gradient(var(--gold-bright), var(--gold-bright)) 0 84% / 0 2px no-repeat; transition: background-size var(--dur-2) var(--ease-out); overflow-wrap: anywhere; }
+.foot__cols li a:hover, .foot__cols li a[aria-current] { background-size: 100% 2px; }
+.foot__cols address { display: grid; padding-top: .5rem; font-style: normal; color: var(--on-night-2); line-height: 1.5; }
+.foot__end { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem 1.8rem; margin-top: clamp(2.6rem, 5vw, 5rem); padding-top: 1.2rem; border-top: 1px solid var(--line-night); color: var(--on-night-2); font-size: var(--fs-small); }
+.foot__end :is(a, button) { min-height: 44px; display: inline-flex; align-items: center; color: var(--on-night); text-decoration: underline; text-decoration-color: rgba(238, 246, 245, .4); text-underline-offset: .3em; }
+.foot__end :is(a, button):hover { text-decoration-color: var(--gold-bright); }
+.foot__top { margin-left: auto; }
+@media (max-width: 900px) { .foot__cols { grid-template-columns: 1fr 1fr; } .foot__cols li a { min-height: 44px; } }
+@media (max-width: 480px) { .foot__cols { grid-template-columns: 1fr; } .foot__top { margin-left: 0; } }
+@media (max-aspect-ratio: 82/100) { .night { height: 92svh; } }
+.no-3d .night { background: var(--night) url("../../img/world/night-wide.webp") center bottom / cover no-repeat; }
 
-.footer__bottom {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3) var(--space-6);
-  padding-block: var(--space-5);
-  border-top: 1px solid var(--line-on-dark);
-  font-size: 0.875rem;
-  color: var(--on-dark-2);
-}
-.footer__bottom a, .footer__linkbtn {
-  color: var(--on-dark-2);
-  text-decoration: none;
-  background: none;
-  border: 0;
-  padding: 6px 0;
-  font-size: 0.875rem;
-  min-height: 32px;
-}
-.footer__bottom a:hover, .footer__linkbtn:hover { color: var(--on-dark); text-decoration: underline; text-underline-offset: 3px; }
-.footer__top-link { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; }
-.footer__giant {
-  margin: var(--space-6) 0 -1.2%;
-  color: rgba(244, 244, 242, 0.16);
-  user-select: none;
-}
-.footer__giant svg { display: block; width: 100%; height: auto; }
-@media (pointer: coarse) { .footer__bottom a, .footer__linkbtn { min-height: 44px; } }
+/* ---- The privacy notice ------------------------------------------------------------------ */
+.privacy { width: min(620px, calc(100% - 2 * var(--gutter))); max-height: min(80vh, 760px); padding: 0; border: 0; border-radius: var(--r-m); background: var(--paper); color: var(--ink); box-shadow: var(--shadow-2); }
+.privacy::backdrop { background: rgba(6, 26, 36, .66); }
+.privacy__inner { display: grid; gap: 1rem; padding: clamp(1.3rem, 3vw, 2.4rem); }
+.privacy__inner p { color: var(--ink-2); }
+.privacy__head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.privacy__close { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; border: 2px solid var(--line-strong); }
 
-@media (max-width: 900px) {
-  .footer__cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .footer__brand { grid-column: 1 / -1; }
-}
-@media (max-width: 480px) {
-  /* companies and the group's links side by side, contact below */
-  .footer { padding-top: 3.25rem; }
-  .footer__top { gap: var(--space-4); padding-bottom: var(--space-6); }
-  .footer__cols { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6) var(--space-3); padding-block: var(--space-6); }
-  .footer__cols > .footer__col:last-child { grid-column: 1 / -1; }
-  .footer__logo .logo { --lw: 240px; }
-  .footer__col a { font-size: 0.875rem; gap: 7px; }
-  .footer__h { margin-bottom: var(--space-3); }
-  .footer__bottom { gap: 2px var(--space-5); }
-  .footer__top-link { margin-left: 0; }
-}
-/* every footer link is an easy tap on a touch screen */
-@media (pointer: coarse) {
-  .footer__col ul { gap: 0; }
-  .footer__col a { min-height: 44px; }
-  .footer__col address { padding-top: 8px; }
-}
-
-/* Privacy dialog */
-.privacy {
-  width: min(620px, calc(100% - 2 * var(--gutter)));
-  max-height: min(80vh, 760px);
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-l);
-  background: var(--panel-raised);
-  color: var(--text-primary);
-  box-shadow: var(--shadow-3);
-}
-.privacy::backdrop { background: rgba(18, 35, 28, 0.45); backdrop-filter: blur(4px); }
-.privacy[open] { animation: verdict-in 400ms var(--ease-out); }
-.privacy__inner { display: grid; gap: var(--space-4); padding: clamp(1.25rem, 1rem + 2vw, 2.25rem); }
-.privacy__inner p { color: var(--text-secondary); }
-.privacy__head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); }
-.privacy__close {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  border: 1px solid var(--line-strong);
-  background: transparent;
-}
-
-/* v2: the footer's top edge is the quarry wall's five layers (the strata) */
-.site-footer { position: relative; }
-.site-footer::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 8px;
-  background: var(--strata);
-}
-
-/* ---- The WhatsApp button: the bottom right corner of every page (footer.js) ------
-   A round call button in the brand's Emerald. It rings softly now and then, and
-   on a mouse its name slides out beside it. Size and corner are the --fab-*
-   tokens, which the first screens use to keep their own corner clear. */
-.wa-fab {
-  position: fixed;
-  right: max(var(--fab-inset), env(safe-area-inset-right));
-  bottom: max(var(--fab-inset), env(safe-area-inset-bottom));
-  z-index: 45;                        /* over the page, under the menu (50) */
-  isolation: isolate;
-  display: grid;
-  place-items: center;
-  width: var(--fab-size);
-  height: var(--fab-size);
-  border-radius: 50%;
-  background: var(--accent);
-  color: var(--on-accent);
-  /* a thin Limestone ring keeps it apart from anything it floats over, even an Emerald button */
-  box-shadow: 0 0 0 2px rgba(var(--scrim-light), 0.9), 0 2px 6px rgba(18, 35, 28, 0.18), 0 12px 28px -10px rgba(11, 116, 83, 0.65);
-  -webkit-tap-highlight-color: transparent;
-  transition: background-color var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out),
-    opacity var(--dur-2) var(--ease-out), visibility 0s linear;
-}
-.wa-fab:hover { background: var(--accent-hover); transform: translateY(-2px); }
-.wa-fab:active { transform: scale(0.96); }
-.wa-fab:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
-.wa-fab__icon { width: 28px; height: 28px; stroke-width: 1.7; }
-/* the ring: two soft waves, then a rest */
-.wa-fab::before, .wa-fab::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: 50%;
-  background: var(--accent);
-  opacity: 0;
-  pointer-events: none;
-  animation: wa-ring 3.2s var(--ease-out) 1.2s infinite;
-}
-.wa-fab::after { animation-delay: 1.65s; }
-@keyframes wa-ring { 0% { transform: scale(1); opacity: 0.32; } 45%, 100% { transform: scale(1.75); opacity: 0; } }
-/* it arrives just after the page does */
-.js body.is-ready .wa-fab { animation: wa-in 560ms var(--ease-out) 380ms backwards; }   /* backwards: hover stays free */
-@keyframes wa-in { from { opacity: 0; transform: translateY(10px) scale(0.85); } }
-/* its name, for a mouse or the keyboard */
-.wa-fab__label {
-  position: absolute;
-  right: calc(100% + 12px);
-  top: 50%;
-  padding: 8px 14px;
-  border-radius: var(--radius-pill);
-  background: var(--panel-raised);
-  color: var(--text-primary);
-  font: 600 0.875rem/1.2 var(--font-body);
-  white-space: nowrap;
-  box-shadow: var(--shadow-1);
-  opacity: 0;
-  transform: translate(6px, -50%);
-  transition: opacity var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out);
-  pointer-events: none;
-}
-@media (hover: hover) { .wa-fab:hover .wa-fab__label { opacity: 1; transform: translate(0, -50%); } }
-.wa-fab:focus-visible .wa-fab__label { opacity: 1; transform: translate(0, -50%); }
-/* on a phone it steps aside while a form field has the keyboard */
-@media (max-width: 720px) {
-  body:has(:is(input, textarea, select):focus) .wa-fab { opacity: 0; visibility: hidden; transition-delay: 0s, 0s, 0s, var(--dur-2); }
-}
+/* ---- The two round buttons ------------------------------------------------------------------ */
+.fab { position: fixed; bottom: max(var(--fab-inset), env(safe-area-inset-bottom)); z-index: 45; display: grid; place-items: center; width: var(--fab-size); height: var(--fab-size); border-radius: 50%; transition: transform var(--dur-1), background var(--dur-1), opacity .5s linear; }
+.js:not(.is-open) .fab { opacity: 0; }
+.fab--wa { right: max(var(--fab-inset), env(safe-area-inset-right)); background: var(--emerald); color: #fff; box-shadow: 0 0 0 3px #fff, 0 10px 26px rgba(6, 40, 34, .34); }
+.fab--wa .icon { width: 30px; height: 30px; }
+.fab--wa:hover { background: var(--emerald-deep); }
+.fab--move { right: calc(max(var(--fab-inset), env(safe-area-inset-right)) + var(--fab-size) + 12px); width: 46px; height: 46px; margin-bottom: calc((var(--fab-size) - 46px) / 2); background: rgba(255, 255, 255, .92); color: var(--ink); box-shadow: 0 0 0 1px rgba(10, 42, 50, .18), 0 8px 22px rgba(6, 40, 34, .20); }
+.fab--move:hover { background: #fff; }
+.fab__icon { display: grid; }
+.fab__icon .icon { width: 22px; height: 22px; stroke-width: 2; }
+.fab:active { transform: scale(.94); }
+.fab__name { position: absolute; top: 50%; padding: 8px 13px 9px; border-radius: 6px; background: var(--ink); color: #fff; font-weight: 580; font-size: var(--fs-small); line-height: 1.2; white-space: nowrap; opacity: 0; pointer-events: none; transform: translateY(-50%); transition: opacity var(--dur-1) linear; }
+.fab .fab__name { right: calc(100% + 12px); }
+.fab--wa .fab__name { right: calc(100% + 70px); }
+@media (hover: hover) { .fab:hover .fab__name { opacity: 1; } }
+.fab:focus-visible .fab__name { opacity: 1; }
+/* on a phone they step aside while a form field has the keyboard */
+@media (max-width: 720px) { body:has(:is(input, textarea, select):focus) .fab { opacity: 0; visibility: hidden; } }

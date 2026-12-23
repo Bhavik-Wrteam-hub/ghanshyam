@@ -81,42 +81,40 @@
         h('input', { type: 'hidden', name: 'business', value: GG.txt(co ? co.name : C.facts.company.groupName) }),
         h('input', { type: 'text', name: '_gotcha', class: 'rq-form__trap', tabindex: '-1', autocomplete: 'off', 'aria-hidden': 'true' }),
         h('div', { class: 'rq-form__foot' },
-          h('button', { class: 'btn rq-form__submit', type: 'submit' },
-            h('span', { class: 'rq-form__submit-label', text: co ? co.cta.submit : k.form.submit }), GG.icon('arrow-right', 'btn__arrow')),
+          h('button', { class: 'btn rq-form__submit', type: 'submit' }, h('span', { class: 'rq-form__submit-label', text: co ? co.cta.submit : k.form.submit })),
           h('p', { class: 'rq-form__privacy', text: k.form.privacy })));
 
       var success = h('div', { class: 'rq-success', hidden: true, tabindex: '-1', role: 'status' },
-        h('span', { class: 'rq-success__icon' }, GG.icon('check')),
         h('h3', { class: 'rq-success__title', text: k.form.success.title }),
         h('p', { class: 'rq-success__text' }),
-        h('p', { class: 'rq-success__demo mono', hidden: true, text: k.form.success.demo }),
-        h('button', { class: 'link rq-success__again', type: 'button' }, GG.icon('refresh'), h('span', { text: k.form.success.again })));
+        h('p', { class: 'rq-success__demo', hidden: true, text: k.form.success.demo }),
+        h('button', { class: 'link rq-success__again', type: 'button', text: k.form.success.again }));
 
       var tel = GG.txt(c.phone).replace(/[^+\d]/g, '');
       var wa = GG.txt(c.whatsapp).replace(/[^\d]/g, '');
-      var channel = function (icon, label, value, href, sampleSrc) {
-        var inner = [h('span', { class: 'ch__icon' }, GG.icon(icon)), h('span', { class: 'ch__text' }, h('span', { class: 'ch__label mono', text: label }), h('span', { class: 'ch__value', text: value }))];
+      var channel = function (label, value, href, sampleSrc) {
+        var inner = [h('span', { class: 'ch__label', text: label }), h('span', { class: 'ch__value', text: value })];
         return h('li', null, href ? h('a', { class: 'ch', href: href, sample: sampleSrc }, inner) : h('div', { class: 'ch', sample: sampleSrc }, inner));
       };
 
       var mapHref = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(GG.txt(c.mapQuery));
       var mapLink = h('a', { class: 'link', href: mapHref, target: '_blank', rel: 'noopener' },
-        GG.icon('pin'), h('span', { text: k.mapLink }), h('span', { class: 'sr-only' }, ' ' + GG.txt((C.ui || {}).opensInNewTab)));
+        h('span', { text: k.mapLink }), h('span', { class: 'sr-only' }, ' ' + GG.txt((C.ui || {}).opensInNewTab)));
       var map = co && co.contact && co.contact.map;
 
       root.appendChild(h('div', { class: 'container contact__grid' },
         GG.head(head, 'contact-title', { cls: 'contact__head' }),
         h('div', { class: 'contact__info' },
-          h('div', { 'data-reveal': '', class: 'contact__blocks' },
+          h('div', { class: 'contact__blocks' },
             h('div', null,
-              h('h3', { class: 'contact__h mono', text: k.channelsTitle }),
+              h('h3', { class: 'contact__h', text: k.channelsTitle }),
               h('ul', { class: 'channels', role: 'list' },
-                channel('phone', GG.txt(k.channels.phone), c.phone, 'tel:' + tel, c.phone),
-                channel('whatsapp', GG.txt(k.channels.whatsapp), c.whatsapp, 'https://wa.me/' + wa, c.whatsapp),
-                channel('mail', GG.txt(k.channels.email), c.email, 'mailto:' + GG.txt(c.email), c.email),
-                channel('clock', GG.txt(k.channels.hours), c.hours, null, c.hours))),
+                channel(GG.txt(k.channels.phone), c.phone, 'tel:' + tel, c.phone),
+                channel(GG.txt(k.channels.whatsapp), c.whatsapp, 'https://wa.me/' + wa, c.whatsapp),
+                channel(GG.txt(k.channels.email), c.email, 'mailto:' + GG.txt(c.email), c.email),
+                channel(GG.txt(k.channels.hours), c.hours, null, c.hours))),
             h('div', null,
-              h('h3', { class: 'contact__h mono', text: k.officesTitle }),
+              h('h3', { class: 'contact__h', text: k.officesTitle }),
               h('div', { class: 'offices' },
                 k.offices.map(function (o) {
                   var lines = GG.fact(o.fact);
@@ -126,7 +124,7 @@
                 })),
               map ? null : h('p', { class: 'contact__maplink' }, mapLink)),
             map ? h('figure', { class: 'contact__map' }, GG.img(map, { width: 800, height: 600 }), h('figcaption', null, mapLink)) : null)),
-        h('div', { class: 'contact__formwrap', 'data-reveal': '' },
+        h('div', { class: 'contact__formwrap' },
           h('div', { class: 'rq-card' }, form, success))));
     },
 

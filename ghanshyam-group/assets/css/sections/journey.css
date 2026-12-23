@@ -1,392 +1,58 @@
-/* OUR JOURNEY ===============================================================
-   On the dark band: one line down the middle, sand running down it as the
-   visitor scrolls (core/sand-stream.js), the years alternating left and
-   right, and "Today" where the line ends. */
-.journey.on-dark {
-  background:
-    radial-gradient(55% 30% at 50% 0%, rgba(243, 232, 207, 0.08), rgba(243, 232, 207, 0) 70%),
-    radial-gradient(40% 30% at 0% 60%, rgba(92, 207, 164, 0.05), rgba(92, 207, 164, 0) 70%),
-    var(--slate-900);
-  overflow: clip;
-}
-.jt-head { justify-items: center; text-align: center; margin-inline: auto; }
-.jt-head .h2, .jt-head .lede { margin-inline: auto; }
+/* ==========================================================================
+   OUR JOURNEY: the years beside the glass column, then the achievements.
+   ========================================================================== */
+.journey { position: relative; }
+.journey__win { position: relative; color: var(--on-night); }
+.journey__win .lede { color: var(--on-night-2); }
+.journey__head { min-height: 92svh; display: flex; align-items: center; }
+.journey__head .section-head { max-width: min(36rem, 46vw); }
+.journey__head .h2 { font-size: var(--fs-h1); }
+.years__list { display: block; }
+.year { max-width: min(34rem, 44vw); min-height: 66svh; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: .5rem; opacity: .42; transition: opacity .45s linear; }
+.year.is-now, .year:focus-within, .year--now { opacity: 1; }
+.year__n { font-size: clamp(4.2rem, 11vw, 11.6rem); font-weight: 700; font-stretch: 112.5%; letter-spacing: -0.06em; line-height: .84; margin-left: -.04em; }
+.year__title { padding-top: 1.1rem; font-size: clamp(1.45rem, 2.4vw, 2.3rem); font-weight: 640; font-stretch: 107%; letter-spacing: -0.028em; line-height: 1.1; text-wrap: balance; }
+.year__text { max-width: 27rem; color: #C6DADD; font-size: clamp(1.05rem, 1.2vw, 1.18rem); }
+.year__new { display: grid; grid-template-columns: 170px 1fr; align-items: center; gap: 1.2rem; padding-top: .8rem; }
+.year__co { display: grid; line-height: 1.35; }
+.year__co span, .year__count { color: var(--gold-bright); font-weight: 600; font-size: var(--fs-small); }
+.year__co strong { font-weight: 640; font-size: 1.15rem; letter-spacing: -0.015em; }
+.year__count { color: var(--on-night-2); font-weight: 500; }
+.years__more { display: none; }
+.year--now { min-height: 100svh; }
+.year--now .year__n { font-size: clamp(4rem, 9.6vw, 10.4rem); color: var(--gold-bright); }
+.year__cos { display: flex; flex-wrap: wrap; gap: .3rem 1.5rem; padding-top: 1rem; }
+.year__cos a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-underline-offset: .3em; text-decoration-thickness: 2px; text-decoration-color: var(--gold); }
 
-/* The track, its line and the sand ------------------------------------------ */
-.jt { --sand: #F3E8CF; position: relative; }
-.jt__line {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  z-index: 0;
-  width: 2px;
-  margin-left: -1px;
-  border-radius: 2px;
-  background: rgba(238, 241, 239, 0.1);
-}
-.jt__fill {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(180deg, rgba(243, 232, 207, 0.12), rgba(243, 232, 207, 0.65));
-  transform-origin: top;
-  transform: scaleY(0);
-}
-.jt__rows { position: relative; z-index: 2; display: grid; gap: clamp(1.5rem, 0.75rem + 2.2vw, 3rem); margin: 0; padding: clamp(0.5rem, 1vw, 1rem) 0 0; }
+/* the years written beside their own layer */
+.ticks { position: sticky; bottom: 0; height: 0; }
+.tick { position: absolute; left: 0; top: -100lvh; padding-left: 34px; font-weight: 600; font-size: 1rem; line-height: 1; color: var(--on-night-2); opacity: 0; transition: opacity .4s linear, color .3s linear; white-space: nowrap; will-change: transform; }
+.tick::before { content: ""; position: absolute; left: 0; top: 50%; width: 24px; height: 2px; background: currentColor; }
+.tick.is-on { opacity: .8; }
+.tick.is-now { opacity: 1; color: var(--gold-bright); }
 
-/* One year ------------------------------------------------------------------ */
-.jt-row {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(72px, 9vw, 128px) minmax(0, 1fr);
-  align-items: center;
-}
-.jt-row .jt-card { grid-row: 1; }
-.jt-row .jt-media { grid-row: 1; }
-.jt-row.is-left .jt-card { grid-column: 1; justify-self: end; }
-.jt-row.is-left .jt-media { grid-column: 3; justify-self: start; }
-.jt-row.is-right .jt-card { grid-column: 3; justify-self: start; }
-.jt-row.is-right .jt-media { grid-column: 1; justify-self: end; }
+.awards__list { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 clamp(20px, 2.6vw, 44px); margin-top: clamp(2.2rem, 5vw, 5rem); }
+.award { border-top: 2px solid var(--ink); padding: 1rem 0 2rem; }
+.award__year { font-size: clamp(2.2rem, 4.2vw, 4.2rem); font-weight: 700; font-stretch: 108%; letter-spacing: -0.05em; line-height: 1; color: var(--emerald); }
+.award__title { padding-top: 1.2rem; font-size: clamp(1.15rem, 1.5vw, 1.4rem); font-weight: 640; letter-spacing: -0.02em; line-height: 1.2; }
+.award__text { padding-top: .5rem; color: var(--ink-2); font-size: var(--fs-small); }
+@media (max-width: 900px) { .awards__list { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 480px) { .awards__list { grid-template-columns: 1fr; } }
 
-/* the point on the line; it lights when the sand reaches it */
-.jt-node {
-  grid-column: 2;
-  grid-row: 1;
-  justify-self: center;
-  position: relative;
-  width: 16px;
-  height: 16px;
-  border: 2px solid rgba(238, 241, 239, 0.32);
-  border-radius: 50%;
-  background: var(--slate-900);
-  transition: background-color 500ms var(--ease-out), border-color 500ms var(--ease-out), box-shadow 700ms var(--ease-out), transform 500ms var(--ease-out);
+@media (max-aspect-ratio: 82/100) {
+  .journey__head { min-height: 74svh; }
+  .journey__head .section-head { max-width: min(30rem, 66vw); } .year { max-width: min(30rem, 61vw); }
+  .journey__head .h2 { font-size: clamp(2.5rem, 11vw, 5rem); }
+  .year { min-height: 58svh; }
+  .year__n { font-size: clamp(3.6rem, 17vw, 8rem); }
+  .year__new { grid-template-columns: 1fr; gap: .3rem; } .year__new img { width: 150px; }
+  .year--now .year__n { font-size: clamp(3.4rem, 15vw, 7rem); }
+  .tick { font-size: .84rem; padding-left: 20px; } .tick::before { width: 14px; }
 }
-.jt-row.is-founding .jt-node { width: 22px; height: 22px; }
-.is-lit > .jt-node {
-  border-color: var(--sand, #F3E8CF);
-  background: var(--sand, #F3E8CF);
-  box-shadow: 0 0 0 6px rgba(243, 232, 207, 0.1), 0 0 26px rgba(243, 232, 207, 0.55);
-  transform: scale(1.1);
+@media (max-width: 700px) {
+  .years.is-short .year:not(.is-new) { display: none; }
+  .years__more { display: inline-flex; margin-block: 1rem 6svh; }
 }
-.jt-row.is-founding.is-lit > .jt-node { box-shadow: 0 0 0 4px var(--slate-900), 0 0 0 6px color-mix(in srgb, var(--tint) 45%, #FFFFFF), 0 0 30px rgba(243, 232, 207, 0.5); }
-/* living element: the lit point breathes */
-.is-lit > .jt-node::after {
-  content: "";
-  position: absolute;
-  inset: -9px;
-  border-radius: 50%;
-  border: 1.5px solid rgba(243, 232, 207, 0.55);
-  animation: jt-breathe 4.2s var(--ease-out) infinite;
-}
-@keyframes jt-breathe { 0% { transform: scale(0.8); opacity: 0.7; } 70% { transform: scale(1.5); opacity: 0; } 100% { opacity: 0; } }
-
-/* the card: dark glass */
-.jt-card {
-  display: grid;
-  justify-items: start;
-  gap: 8px;
-  width: 100%;
-  max-width: 480px;
-  padding: clamp(1.1rem, 0.95rem + 0.6vw, 1.5rem) clamp(1.25rem, 1rem + 1vw, 1.9rem);
-  border: 1px solid var(--line-on-dark);
-  border-radius: 20px;
-  background: linear-gradient(160deg, rgba(238, 241, 239, 0.07), rgba(238, 241, 239, 0.025));
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  box-shadow: 0 30px 60px -40px rgba(0, 0, 0, 0.7);
-  transition: border-color 700ms var(--ease-out);
-}
-.jt-row.is-lit .jt-card { border-color: rgba(243, 232, 207, 0.28); }
-/* a smaller step: the year beside its words, half the height of a big moment */
-.jt-row.is-beat .jt-card {
-  grid-template-columns: auto minmax(0, 1fr);
-  column-gap: 20px;
-  row-gap: 3px;
-  max-width: 460px;
-  padding-block: clamp(0.9rem, 0.8rem + 0.4vw, 1.15rem);
-}
-.jt-row.is-beat .jt-card__year { grid-row: 1 / span 3; align-self: start; }
-.jt-row.is-beat .jt-card__co,
-.jt-row.is-beat .jt-card__title,
-.jt-row.is-beat .jt-card__text { grid-column: 2; }
-.jt-row.is-beat .jt-card__co { font-size: 0.8125rem; }
-.jt-row.is-beat .jt-card__text { font-size: 0.9375rem; line-height: 1.5; }
-.jt-card__year {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: clamp(2.2rem, 1.7rem + 1.5vw, 3.1rem);
-  line-height: 0.95;
-  letter-spacing: -0.04em;
-  font-variant-numeric: tabular-nums;
-  color: var(--on-dark);
-}
-.jt-row.is-beat .jt-card__year { font-size: clamp(1.6rem, 1.35rem + 0.7vw, 2rem); }
-.jt-card__co { display: inline-flex; align-items: center; gap: 9px; color: var(--on-dark-2); font-weight: 600; font-size: 0.9375rem; }
-.jt-card__dot { width: 9px; height: 9px; border-radius: 50%; background: var(--tint); box-shadow: 0 0 0 1.5px rgba(238, 241, 239, 0.6); flex: none; }
-.jt-card__new { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 2px 0; color: var(--on-dark-2); font-size: 0.875rem; }
-.jt-card__badge { padding: 5px 9px; border-radius: var(--radius-pill); background: rgba(92, 207, 164, 0.16); color: var(--accent-on-dark); font-size: 10.5px; }
-/* how many companies the group had that year: five little layers */
-.jt-strata { display: inline-flex; gap: 3px; }
-.jt-strata span { width: 14px; height: 6px; border-radius: 2px; background: rgba(238, 241, 239, 0.16); }
-.jt-strata span.is-on { background: var(--sand, #F3E8CF); }
-.jt-card__title { font-size: clamp(1.25rem, 1.05rem + 0.6vw, 1.6rem); line-height: 1.18; color: var(--on-dark); }
-.jt-row.is-beat .jt-card__title { font-size: clamp(1.1rem, 1rem + 0.4vw, 1.3rem); }
-.jt-card__text { max-width: 40ch; color: var(--on-dark-2); line-height: 1.55; }
-.jt-card__link { margin-top: 4px; }
-
-/* the picture or the clip */
-.jt-media {
-  position: relative;
-  width: 100%;
-  max-width: 480px;
-  aspect-ratio: 16 / 10;
-  margin: 0;
-  border-radius: 20px;
-  overflow: hidden;
-  background: var(--slate-800);
-  box-shadow: 0 40px 70px -40px rgba(0, 0, 0, 0.8);
-}
-.jt-media::before {   /* the company's marker colour along the top */
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  z-index: 2;
-  height: 3px;
-  background: var(--tint, var(--accent-on-dark));
-}
-.jt-media::after {   /* a little depth at the foot of the frame */
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(18, 35, 28, 0) 60%, rgba(18, 35, 28, 0.35));
-  pointer-events: none;
-}
-.jt-media__video, .jt-media__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-
-/* a smaller step's headline, facing its card across the line */
-.jt-theme {
-  grid-row: 1;
-  display: grid;
-  gap: 10px;
-  max-width: 15ch;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: clamp(1.35rem, 1.05rem + 1.1vw, 2rem);
-  line-height: 1.08;
-  letter-spacing: -0.025em;
-  color: rgba(238, 241, 239, 0.88);
-}
-.jt-row.is-left .jt-theme { grid-column: 3; justify-self: start; }
-.jt-row.is-right .jt-theme { grid-column: 1; justify-self: end; text-align: right; justify-items: end; }
-.jt-theme__year {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--sand, #F3E8CF);
-  font-family: var(--font-mono);
-  font-weight: 500;
-  font-size: 12px;
-  letter-spacing: var(--track-mono);
-  opacity: 0.8;
-}
-.jt-theme__year::before { content: ""; width: 28px; height: 1.5px; background: currentColor; }
-.jt-row.is-right .jt-theme__year { flex-direction: row-reverse; }
-.js .jt-row .jt-theme { opacity: 0; transform: translateX(32px); transition: opacity 900ms var(--ease-out) 160ms, transform 1100ms var(--ease-out) 160ms; }
-.js .jt-row.is-right .jt-theme { transform: translateX(-32px); }
-.js .jt-row.is-in .jt-theme { opacity: 1; transform: none; }
-
-/* entrances: the card slides in from its side, the media rises and settles */
-.js .jt-row .jt-card { opacity: 0; transform: translateX(-32px); transition: opacity 900ms var(--ease-out), transform 1000ms var(--ease-out), border-color 700ms var(--ease-out); }
-.js .jt-row.is-right .jt-card { transform: translateX(32px); }
-.js .jt-row .jt-media { opacity: 0; transform: translateY(28px) scale(0.96); transition: opacity 1000ms var(--ease-out) 120ms, transform 1200ms var(--ease-out) 120ms; }
-.js .jt-row.is-in .jt-card, .js .jt-row.is-in .jt-media { opacity: 1; transform: none; }
-
-/* Today, where the line ends -------------------------------------------------- */
-.jt-today { position: relative; z-index: 2; padding-top: clamp(5rem, 3.5rem + 4vw, 7rem); }
-/* the line of sand ends at the group's seal */
-.jt-node--end {
-  position: absolute;
-  top: calc(clamp(5rem, 3.5rem + 4vw, 7rem) / 2);
-  left: 50%;
-  width: 52px;
-  height: 52px;
-  margin: -26px 0 0 -26px;
-  border: 0;
-  background: none;
-}
-.jt-seal { display: block; width: 100%; height: 100%; }
-.is-lit > .jt-node--end { background: none; box-shadow: 0 0 0 5px rgba(243, 232, 207, 0.1), 0 0 30px rgba(243, 232, 207, 0.4); }
-.is-lit > .jt-node--end::after { inset: -6px; }
-
-/* the phone button: shown only where the short version applies */
-.jt__more { display: none; }
-.jt-today__card {
-  display: grid;
-  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-  gap: clamp(1.5rem, 1rem + 3vw, 3.5rem);
-  align-items: center;
-  padding: clamp(14px, 1.4vw, 20px);
-  padding-left: clamp(1.5rem, 1rem + 3vw, 3.5rem);
-  border: 1px solid rgba(243, 232, 207, 0.22);
-  border-radius: 28px;
-  background: linear-gradient(150deg, rgba(243, 232, 207, 0.08), rgba(238, 241, 239, 0.02));
-  box-shadow: 0 50px 90px -50px rgba(0, 0, 0, 0.8);
-}
-.jt-today__copy { display: grid; justify-items: start; gap: var(--space-4); }
-.jt-today__title { font-size: clamp(2rem, 1.3rem + 2.4vw, 3.4rem); line-height: 1.05; letter-spacing: -0.025em; color: var(--on-dark); }
-.jt-today__text { max-width: 40ch; color: var(--on-dark-2); font-size: var(--fs-lede); line-height: 1.55; }
-.jt-today__cos { display: flex; flex-wrap: wrap; gap: 8px; margin: var(--space-2) 0 0; padding: 0; }
-.jt-today__cos a {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 14px;
-  border: 1px solid var(--line-on-dark);
-  border-radius: var(--radius-pill);
-  color: var(--on-dark);
-  font-size: 0.9375rem;
-  font-weight: 600;
-  text-decoration: none;
-  transition: background-color var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out);
-}
-.jt-today__cos a:hover { background: rgba(238, 241, 239, 0.08); border-color: rgba(238, 241, 239, 0.4); }
-.jt-media--wide { max-width: none; aspect-ratio: 16 / 10; }
-.js .jt-today .jt-today__card { opacity: 0; transform: translateY(36px); transition: opacity 1000ms var(--ease-out), transform 1200ms var(--ease-out); }
-.js .jt-today.is-in .jt-today__card { opacity: 1; transform: none; }
-
-/* Narrow screens: the line runs down the left, everything to its right ---- */
-@media (max-width: 900px) {
-  .jt__line { left: 15px; }
-  .jt-row { grid-template-columns: 30px minmax(0, 1fr); column-gap: 18px; row-gap: 14px; align-items: start; }
-  .jt-row .jt-node { grid-column: 1; grid-row: 1; margin-top: 28px; }
-  .jt-row.is-left .jt-card, .jt-row.is-right .jt-card { grid-column: 2; grid-row: 1; justify-self: stretch; max-width: none; }
-  .jt-row.is-left .jt-media, .jt-row.is-right .jt-media { grid-column: 2; grid-row: 2; justify-self: stretch; max-width: none; aspect-ratio: 2 / 1; }
-  .jt-row.is-beat .jt-card { max-width: none; }
-  .js .jt-row.is-right .jt-card { transform: translateX(-32px); }
-  .jt-theme { display: none; }
-  .jt-today { padding-left: 48px; }
-  .jt-node--end { left: 15px; width: 40px; height: 40px; margin: -20px 0 0 -20px; }
-  .jt-today__card { grid-template-columns: 1fr; padding: 14px; }
-  .jt-today__copy { padding: 0.75rem 0.5rem 0.5rem; }
-  .jt-today__card .jt-media { order: -1; }
-}
-
-/* Phones: the years a company began, and one button for the rest */
-@media (max-width: 720px) {
-  .jt.is-short .jt-row:not(.is-founding) { display: none; }
-  .jt__rows { row-gap: 1.25rem; }
-  .jt-card { border-radius: 16px; }
-  /* the picture sits in the card's corner, so a year costs one short card */
-  .jt-row.is-left .jt-media, .jt-row.is-right .jt-media {
-    grid-column: 2;
-    grid-row: 1;
-    justify-self: end;
-    align-self: start;
-    width: 96px;
-    height: 96px;
-    aspect-ratio: auto;
-    margin: 14px 14px 0 0;
-    border-radius: 12px;
-    z-index: 2;
-  }
-  .jt-row.has-media .jt-card__year,
-  .jt-row.has-media .jt-card__co,
-  .jt-row.has-media .jt-card__new,
-  .jt-row.has-media:not(.is-founding) .jt-card__title { margin-right: 106px; }
-  .jt-row.has-media .jt-card__new { row-gap: 4px; column-gap: 8px; }
-  .jt-strata span { width: 10px; }
-  .jt-card__count { flex-basis: 100%; }
-  .jt-card__text { max-width: none; }
-  .js .jt-row .jt-card, .js .jt-row.is-right .jt-card { transform: translateY(16px); }
-  .js .jt-row .jt-media { transform: translateY(16px); }
-  .js .jt-row.is-in .jt-card, .js .jt-row.is-in .jt-media { transform: none; }
-  .jt__more {
-    position: relative;
-    z-index: 2;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    width: calc(100% - 48px);
-    min-height: 48px;
-    margin: 1.25rem 0 0 48px;
-    border: 1px solid rgba(243, 232, 207, 0.32);
-    border-radius: var(--radius-pill);
-    background: rgba(238, 241, 239, 0.06);
-    color: var(--on-dark);
-    font-weight: 600;
-    font-size: 0.9375rem;
-  }
-  .jt__more .icon { width: 18px; height: 18px; transition: transform var(--dur-2) var(--ease-out); }
-  .jt__more[aria-expanded="true"] .icon { transform: rotate(180deg); }
-  .jt-today { padding-top: 4.5rem; }
-  .jt-node--end { top: 2.25rem; }
-  /* the same quarry wall is already on screen higher up the page */
-  .jt-today .jt-media { display: none; }
-  .jt-today__copy { padding: 0.5rem 0.25rem 0.25rem; }
-}
-
-/* Achievements under the timeline ------------------------------------------- */
-.jr-awards {
-  display: grid;
-  gap: var(--space-6);
-  margin-top: clamp(4rem, 3rem + 4vw, 7rem);
-  padding-top: clamp(1.5rem, 1rem + 1vw, 2.25rem);
-  border-top: 1px solid var(--line);
-}
-.jr-awards__title { margin: 0; }
-.jr-awards__list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; padding: 0; }
-.award {
-  display: grid;
-  gap: var(--space-2);
-  align-content: start;
-  padding: 2px clamp(1rem, 0.6rem + 1vw, 1.75rem);
-  border-left: 1px solid var(--line);
-}
-.award:first-child { padding-left: 0; border-left: 0; }
-.award__top { display: flex; align-items: center; gap: 12px; margin-bottom: var(--space-2); }
-.award__icon {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  border: 1.5px solid var(--line-strong);
-  color: var(--text-primary);
-}
-.award__icon .icon { width: 20px; height: 20px; }
-.award__year { color: var(--accent); }
-.award__title { font-family: var(--font-display); font-weight: 700; font-size: 1.08rem; line-height: 1.25; }
-.award__text { color: var(--text-secondary); font-size: var(--fs-small); line-height: 1.55; max-width: 32ch; }
-/* on the dark band */
-.on-dark .jr-awards, .on-dark .award { border-color: var(--line-on-dark); }
-.on-dark .award__icon { border-color: rgba(238, 241, 239, 0.3); color: var(--on-dark); }
-.on-dark .award__year { color: var(--accent-on-dark); }
-.on-dark .award__title { color: var(--on-dark); }
-.on-dark .award__text { color: var(--on-dark-2); }
-@media (max-width: 1000px) {
-  .jr-awards__list { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--space-6); }
-  .award:nth-child(odd) { padding-left: 0; border-left: 0; }
-}
-@media (max-width: 560px) {
-  .jr-awards { margin-top: 3rem; }
-  .jr-awards__list { grid-template-columns: 1fr; row-gap: 0; }
-  /* compact rows: the icon, then the words */
-  .award, .award:nth-child(odd) {
-    grid-template-columns: 40px minmax(0, 1fr);
-    column-gap: 14px;
-    row-gap: 2px;
-    padding: var(--space-4) 0;
-    border-left: 0;
-    border-top: 1px solid var(--line);
-  }
-  .award__top { display: contents; }
-  .award__icon { grid-column: 1; grid-row: 1 / span 3; }
-  .award__year { grid-column: 2; font-size: 11px; }
-  .award__title, .award__text { grid-column: 2; }
-  .on-dark .award, .on-dark .award:nth-child(odd) { border-top-color: var(--line-on-dark); }
-  .award:first-child { padding-top: 0; border-top: 0; }
-}
+.no-3d .journey__win { background: var(--night) linear-gradient(160deg, #0F3F4C, var(--night) 60%); }
+.no-3d .journey__head, .no-3d .year { min-height: 0; padding-block: 3rem; opacity: 1; max-width: 44rem; } .no-3d .ticks { display: none; }
+@media (prefers-reduced-motion: reduce) { .year, .tick { transition: none; } }

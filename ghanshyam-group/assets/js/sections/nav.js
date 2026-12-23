@@ -9,7 +9,7 @@
 
   function brand(C, cls) {
     var a = h('a', { class: 'brand ' + (cls || ''), href: GG.page.isHome ? '#top' : 'index.html', 'aria-label': GG.txt(C.nav.homeLabel) });
-    var logo = GG.logo({ label: GG.txt(C.facts.company.logoLabel || 'GROUP'), layout: 'compact', cls: 'brand__logo' });
+    var logo = GG.logo({ label: GG.txt(C.facts.company.logoLabel || 'GROUP'), layout: 'horizontal', cls: 'brand__logo' });
     logo.removeAttribute('role');               /* the link already carries the name */
     logo.setAttribute('aria-hidden', 'true');
     a.appendChild(logo);
@@ -35,21 +35,17 @@
          keyboard moves from "Businesses" straight into the five companies. */
       var menu = h('div', { class: 'biz-menu', id: 'biz-menu', hidden: true },
         h('div', { class: 'biz-menu__inner container' },
-          h('p', { class: 'biz-menu__title kicker', text: n.businessesTitle }),
+          h('div', { class: 'biz-menu__head' },
+            h('p', { class: 'h4', text: n.businessesTitle }),
+            h('a', { class: 'link', href: GG.home(n.businessesAll.href), text: n.businessesAll.label })),
           h('ul', { class: 'biz-menu__list', role: 'list' },
             cos.map(function (co) {
               return h('li', null,
-                h('a', {
-                  class: 'biz-card', href: co.page, style: { '--tint': 'var(--tint-' + co.id + ')' },
-                  'aria-current': P.id === co.id ? 'page' : null
-                },
-                  h('span', { class: 'biz-card__img' }, GG.img(co.image, { alt: '', sizes: '230px' })),
-                  h('span', { class: 'biz-card__name' }, h('span', { class: 'biz-card__dot', 'aria-hidden': 'true' }), h('span', { text: co.name })),
-                  h('span', { class: 'biz-card__tag', text: co.tagline }),
-                  h('span', { class: 'biz-card__since mono', text: GG.txt(D.since) + ' ' + GG.txt(co.since), sample: co.since })));
-            })),
-          h('a', { class: 'link biz-menu__all', href: GG.home(n.businessesAll.href) },
-            h('span', { text: n.businessesAll.label }), GG.icon('arrow-right'))));
+                h('a', { class: 'biz-card', href: co.page, 'aria-current': P.id === co.id ? 'page' : null },
+                  h('span', { class: 'biz-card__land' }, h('img', { src: 'assets/img/land/' + co.id + '-480.webp', width: 480, height: 360, alt: '', loading: 'lazy', decoding: 'async' })),
+                  h('span', { class: 'biz-card__name', text: co.short }),
+                  h('span', { class: 'biz-card__tag', text: co.tagline })));
+            }))));
 
       var links = h('ul', { class: 'nav__links', role: 'list' },
         n.links.map(function (l) {
@@ -65,7 +61,7 @@
         }));
 
       var toggle = h('button', { class: 'nav__toggle', type: 'button', 'aria-expanded': 'false', 'aria-controls': 'nav-sheet' },
-        GG.icon('menu'), h('span', { class: 'nav__toggle-label', text: n.menuOpen }));
+        h('span', { class: 'nav__toggle-label', text: n.menuOpen }), h('span', { class: 'nav__bars', 'aria-hidden': 'true' }, h('i'), h('i')));
 
       /* The phone menu: the five businesses first, then the other links */
       var c = C.facts.contact;
@@ -73,14 +69,13 @@
       var sheet = h('div', { class: 'nav__sheet', id: 'nav-sheet', hidden: true },
         h('div', { class: 'nav__sheet-inner container' },
           h('div', { class: 'nav__sheet-biz' },
-            h('p', { class: 'kicker', text: n.businessesTitle }),
+            h('p', { class: 'nav__sheet-title', text: n.businessesTitle }),
             h('ul', { class: 'nav__sheet-cos', role: 'list' },
               cos.map(function (co, i) {
                 return h('li', { style: { '--i': i, '--tint': 'var(--tint-' + co.id + ')' } },
                   h('a', { href: co.page, 'aria-current': P.id === co.id ? 'page' : null },
-                    h('span', { class: 'nav__sheet-dot', 'aria-hidden': 'true' }),
-                    h('span', { class: 'nav__sheet-co' }, h('span', { text: co.name }), h('span', { class: 'nav__sheet-tag', text: co.tagline })),
-                    GG.icon('arrow-right')));
+                    h('img', { class: 'nav__sheet-land', src: 'assets/img/land/' + co.id + '-480.webp', width: 480, height: 360, alt: '', loading: 'lazy', decoding: 'async' }),
+                    h('span', { class: 'nav__sheet-co' }, h('span', { text: co.short }), h('span', { class: 'nav__sheet-tag', text: co.tagline }))));
               }))),
           h('ul', { class: 'nav__sheet-links', role: 'list' },
             plain.map(function (l, i) {
@@ -93,30 +88,34 @@
       root.appendChild(h('nav', { class: 'nav container', 'aria-label': 'Main' },
         brand(C),
         links,
-        h('a', { class: 'btn btn--small nav__cta', href: main.href }, h('span', { text: main.label }), GG.icon('arrow-right', 'btn__arrow')),
+        h('a', { class: 'btn btn--small nav__cta', href: main.href, text: main.label }),
         toggle));
       root.appendChild(sheet);
     },
 
     init: function (root, C) {
       var n = C.nav;
-      /* The logo draws itself once per visit, on the first page opened */
-      var firstPage = true;
-      try { firstPage = !sessionStorage.getItem('gg-logo-drawn'); sessionStorage.setItem('gg-logo-drawn', '1'); } catch (e) { /* storage off: still fine */ }
-      if (firstPage) GG.drawLogo(root.querySelector('.brand__logo'));
-
-      /* Solid background once the page moves */
-      var ticking = false;
-      function onScroll() {
-        if (ticking) return;
-        ticking = true;
-        requestAnimationFrame(function () {
-          ticking = false;
-          root.classList.toggle('is-scrolled', window.scrollY > 24);
-        });
+      /* The bar takes its colours from what lies under it: the 3D world at its hour of
+         the day, a light section or a dark one. It steps aside while reading down and
+         comes back with the first move up. */
+      var last = window.scrollY, ticking = false, areas = Array.prototype.slice.call(document.querySelectorAll('main > *, .site-footer'));
+      function under() {
+        ticking = false;
+        var y = window.scrollY, line = 40, el = null;
+        areas.forEach(function (a) { var b = a.getBoundingClientRect(); if (b.top <= line && b.bottom > line) el = a; });
+        var win = GG.stage && GG.stage.windows.filter(function (w) { return w.el === el; })[0];
+        var dark = win && win.tone && document.documentElement.classList.contains('no-3d') === false ? win.tone() === 'dark' : !!(el && el.classList.contains('on-dark'));
+        root.classList.toggle('on-dark', dark);
+        root.classList.toggle('is-solid', !!el && !win);
+        var open = root.classList.contains('biz-open') || root.classList.contains('menu-open') || root.contains(document.activeElement) && document.activeElement.matches(':focus-visible');
+        if (Math.abs(y - last) > 6) { root.classList.toggle('is-away', y > last && y > innerHeight * .7 && !open); last = y; }
       }
+      function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(under); } }
       addEventListener('scroll', onScroll, { passive: true });
-      onScroll();
+      addEventListener('resize', onScroll);
+      root.addEventListener('focusin', function () { root.classList.remove('is-away'); });
+      setInterval(under, 600);   /* the hour of the day can change while the page stands still */
+      under();
 
       /* ---- The Businesses panel ------------------------------------------- */
       var bizBtn = root.querySelector('.nav__biz');
@@ -175,7 +174,6 @@
         if (open === sheetOpen()) return;
         toggle.setAttribute('aria-expanded', String(open));
         GG.setText(label, open ? n.menuClose : n.menuOpen);
-        toggle.replaceChild(GG.icon(open ? 'close' : 'menu'), toggle.querySelector('svg'));
         root.classList.toggle('menu-open', open);
         document.documentElement.classList.toggle('lock-scroll', open);
         if (open) {
@@ -202,7 +200,7 @@
           else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
         }
       });
-      matchMedia('(min-width: 1100px)').addEventListener('change', function (e) {
+      matchMedia('(min-width: 1080px)').addEventListener('change', function (e) {
         if (e.matches) setOpen(false); else setBiz(false);
       });
 

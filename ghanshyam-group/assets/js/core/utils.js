@@ -181,14 +181,58 @@
     return img;
   };
 
-  /* ---- Section head (kicker, title, lede) ----------------------------------- */
+  /* ---- Section head (title, lede) ----------------------------------- */
   GG.head = function (data, id, opts) {
     opts = opts || {};
-    return GG.h('div', { class: 'section-head ' + (opts.cls || ''), 'data-reveal': '' },
-      data.kicker ? GG.h('p', { class: 'kicker', text: data.kicker }) : null,
-      GG.h(opts.level || 'h2', { class: 'h2', id: id, text: data.title }),
+    return GG.h('div', { class: 'section-head ' + (opts.cls || '') },
+      GG.sentences(data.title).length > 1 ? GG.markSample(GG.h(opts.level || 'h2', { class: 'h2', id: id, 'data-reveal': 'rise' }, GG.lines(data.title)), data.title)
+        : GG.h(opts.level || 'h2', { class: 'h2', id: id, text: data.title, 'data-reveal': 'rise' }),
       data.lede ? GG.h('p', { class: 'lede', text: data.lede }) : null
     );
+  };
+
+  /* "Started in Bhuj in 1996. Still run by one family." as two lines, one per sentence */
+  GG.sentences = function (text) {
+    return (GG.txt(text).match(/[^.]+\.?/g) || []).map(function (s) { return s.trim(); }).filter(Boolean);
+  };
+  GG.lines = function (text) {
+    var all = GG.sentences(text);
+    return all.map(function (t, i) { return GG.h('span', { class: 'line' }, t + (i < all.length - 1 ? ' ' : '')); });
+  };
+
+  /* ---- The cut edge -------------------------------------------------------------
+     Where a light section ends above the 3D world, you see the side of the ground
+     it stands on: the same beds of rock as on the island. */
+  var BEDS = [['#7F888A', 0.97], ['#A9B0B1', 0.80], ['#CF8F78', 0.66], ['#E9D6B2', 0.56], ['#D09A50', 0.37], ['#F3ECDD', 0.27]];
+  GG.cut = function (seed) {
+    var r = GG.rng(seed || 7), W = 1600, H = 120, N = 80, a = r() * 6, b = r() * 6, out = '';
+    BEDS.forEach(function (bed, k) {
+      var d = 'M0 0H' + W;
+      for (var i = N; i >= 0; i--) {
+        var x = i / N, y = bed[1] * H - 6 + Math.sin(x * 9 + a) * 4 + Math.sin(x * 23 + b + k * 0.5) * 2.2 + (r() - 0.5) * (k ? 2.6 : 7);
+        d += 'L' + (x * W).toFixed(0) + ' ' + y.toFixed(1);
+      }
+      out += '<path fill="' + bed[0] + '" d="' + d + 'Z"/>';
+    });
+    return GG.h('div', { class: 'cut', 'aria-hidden': 'true', html: '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" focusable="false">' + out + '</svg>' });
+  };
+
+  /* ---- What each company makes ------------------------------------------------- */
+  /* its own list, or the five silica grades */
+  GG.products = function (co) {
+    if (co.products) return { items: deep(co.products.items) || [], src: co.products.items };
+    var grades = (content().silica || {}).grades || [];
+    return { items: grades.map(function (g) { var d = deep(g); return { name: d.name, spec: d.code, text: d.short, image: d.image }; }), src: grades };
+  };
+  GG.productsHref = function (co) { return co.page + (co.id === 'silica' ? '#silica' : '#products'); };
+  GG.tint = function (id) { return 'var(--tint-' + (id === 'port' ? 'group' : id) + ')'; };
+
+  /* Enquire links carry their company and product to the enquiry form */
+  GG.wireEnquire = function (root) {
+    root.addEventListener('click', function (e) {
+      var a = e.target.closest('[data-enquire]');
+      if (a) document.dispatchEvent(new CustomEvent('gg:enquire', { detail: { company: a.getAttribute('data-enquire'), product: a.getAttribute('data-product') || null } }));
+    });
   };
 
   /* ---- Numbers ---------------------------------------------------------------- */
@@ -197,38 +241,11 @@
     return isFinite(x) ? x.toLocaleString('en-IN') : String(n);
   };
 
-  /* ---- The loader (base.css): call as the page becomes ready ------------------ */
-  /* Each part of the bar is held where its creep has got to, then .is-done runs it
-     to the end from there while the cover fades (body.is-ready). Then it leaves. */
-  GG.finishLoader = function () {
-    var loader = document.querySelector('.loader');
-    if (!loader || loader.classList.contains('is-done')) return;
-    var parts = Array.prototype.slice.call(loader.querySelectorAll('.loader__fill, .loader__strata, .loader__edge'));
-    parts.forEach(function (el) {
-      var now = getComputedStyle(el).transform;
-      el.style.animation = 'none';
-      if (now && now !== 'none') el.style.transform = now;
-    });
-    void loader.offsetWidth;   /* commit the held positions before letting go */
-    loader.classList.add('is-done');
-    parts.forEach(function (el) { el.style.removeProperty('transform'); });
-    setTimeout(function () { loader.remove(); }, 1500);   /* after the run and the fade */
-  };
-
-  /* ---- Motion preferences and the Motion library ---------------------------- */
+  /* ---- Motion preferences --------------------------------------------------- */
   GG.reducedMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
   GG.reduced = function () { return GG.reducedMQ.matches; };
-  GG.motion = function () { return window.Motion || null; };
-  var motionWaiters = [];
-  GG.whenMotion = function (fn) {
-    if (window.Motion) fn(window.Motion);
-    else motionWaiters.push(fn);
-  };
-  GG.onMotionLoaded = function () {
-    var list = motionWaiters.slice();
-    motionWaiters.length = 0;
-    list.forEach(function (fn) { try { fn(window.Motion); } catch (e) { console.error(e); } });
-  };
+  /* may things move by themselves? (the pause button, and "reduce motion") */
+  GG.moving = function () { return !(GG.stage && !GG.stage.moving) && !GG.reduced(); };
 
   /* ---- Seeded random (identical "random" offsets on every load) ------------ */
   GG.rng = function (seed) {
@@ -242,20 +259,31 @@
     return t * t * (3 - 2 * t);
   };
 
-  /* ---- Entrances: [data-reveal] gets .in when it scrolls into view --------- */
-  GG.reveal = function (root) {
-    var els = (root || document).querySelectorAll('[data-reveal]:not(.in)');
-    if (!('IntersectionObserver' in window)) { els.forEach(function (el) { el.classList.add('in', 'settled'); }); return; }
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (!e.isIntersecting) return;
-        var el = e.target;
-        el.classList.add('in');
-        io.unobserve(el);
-        var n = Math.min(el.children.length, 8);
-        setTimeout(function () { el.classList.add('settled'); }, 760 + n * 90 + 120);
+  /* ---- Entrances ----------------------------------------------------------------
+     data-reveal="rise"  a headline whose words come up out of the ground
+     data-reveal="fade"  anything else, used sparingly
+     Both get .in when they scroll into view. */
+  GG.words = function (el) {
+    var i = 0;
+    (function walk(el) { Array.prototype.slice.call(el.childNodes).forEach(function (n) {
+      if (n.nodeType === 1) { walk(n); return; }
+      if (n.nodeType !== 3) return;
+      var f = document.createDocumentFragment();
+      n.data.split(/(\s+)/).forEach(function (w) {
+        if (!w) return;
+        if (/^\s+$/.test(w)) { f.appendChild(document.createTextNode(' ')); return; }
+        f.appendChild(GG.h('span', { class: 'w' }, GG.h('span', { style: { '--i': i++ } }, w)));
       });
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+      el.replaceChild(f, n);
+    }); })(el);
+  };
+  GG.reveal = function (root) {
+    var els = Array.prototype.slice.call((root || document).querySelectorAll('[data-reveal]:not(.in)'));
+    els.forEach(function (el) { if (el.getAttribute('data-reveal') === 'rise' && !el.querySelector('.w')) GG.words(el); });
+    if (!('IntersectionObserver' in window)) { els.forEach(function (el) { el.classList.add('in'); }); return; }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
     els.forEach(function (el) { io.observe(el); });
   };
 
@@ -278,15 +306,6 @@
     var suffix = opts.suffix || '';
     if (!isFinite(target) || GG.reduced()) { el.textContent = GG.num(to) + suffix; return; }
     var dur = opts.duration || 1.6;
-    var M = GG.motion();
-    if (M && M.animate) {
-      M.animate(0, target, {
-        duration: dur,
-        ease: [0.22, 1, 0.36, 1],
-        onUpdate: function (v) { el.textContent = GG.num(Math.round(v)) + suffix; }
-      });
-      return;
-    }
     var t0 = performance.now();
     (function step(now) {
       var t = Math.min(1, (now - t0) / (dur * 1000));
@@ -330,7 +349,7 @@
   GG.factList = function (rows, cls, sampleSrc) {
     return GG.h('dl', { class: cls, sample: sampleSrc },
       (GG.deep(rows) || []).map(function (f) {
-        return GG.h('div', null, GG.h('dt', { class: 'mono', text: f[0] }), GG.h('dd', { text: f[1] }));
+        return GG.h('div', null, GG.h('dt', { text: f[0] }), GG.h('dd', { text: f[1] }));
       }));
   };
 
@@ -355,7 +374,7 @@
   var loopIO = null, posterIO = null;
   function loopsAllowed() {
     var c = navigator.connection;
-    return !GG.reduced() && !matchMedia('(max-width: 720px)').matches && !(c && c.saveData);
+    return GG.moving() && !matchMedia('(max-width: 720px)').matches && !(c && c.saveData);
   }
   function isOpen(v) { return !v.closest('[inert]'); }
   function wantPoster(v) {
@@ -386,6 +405,7 @@
       }, { rootMargin: '700px 0px' });
       var refreshAll = function () { GG.refreshLoops(document); };
       GG.reducedMQ.addEventListener('change', refreshAll);
+      document.addEventListener('gg:motion', refreshAll);
       matchMedia('(max-width: 720px)').addEventListener('change', refreshAll);
     }
     vids.forEach(function (v) { loopIO.observe(v); posterIO.observe(v); });
@@ -422,35 +442,5 @@
       });
     });
     return { select: select, current: function () { return cur; } };
-  };
-
-  /* ---- Split a line into word and character spans for scroll entrances ---- */
-  GG.split = function (el, text, seed) {
-    var r = GG.rng(seed || 7);
-    el.textContent = '';
-    el.appendChild(GG.h('span', { class: 'sr-only' }, text));
-    var vis = GG.h('span', { class: 'split', 'aria-hidden': 'true' });
-    var words = text.split(/\s+/).filter(Boolean);
-    var total = text.replace(/\s+/g, '').length;
-    var ci = 0;
-    words.forEach(function (w, wi) {
-      var wEl = GG.h('span', { class: 'w' });
-      wEl.style.setProperty('--wi', wi);
-      wEl.style.setProperty('--wth', (wi / Math.max(1, words.length)) * 0.5);
-      Array.from(w).forEach(function (ch) {
-        var c = GG.h('span', { class: 'c' }, ch);
-        c.style.setProperty('--th', (r() * 0.5).toFixed(3));
-        c.style.setProperty('--ord', ((ci / Math.max(1, total)) * 0.55 + r() * 0.05).toFixed(3));
-        c.style.setProperty('--jx', ((r() - 0.5) * 120).toFixed(1) + 'px');
-        c.style.setProperty('--jy', ((r() - 0.5) * 90).toFixed(1) + 'px');
-        c.style.setProperty('--jr', ((r() - 0.5) * 50).toFixed(1) + 'deg');
-        wEl.appendChild(c);
-        ci++;
-      });
-      vis.appendChild(wEl);
-      if (wi < words.length - 1) vis.appendChild(document.createTextNode(' '));
-    });
-    el.appendChild(vis);
-    return el;
   };
 })();

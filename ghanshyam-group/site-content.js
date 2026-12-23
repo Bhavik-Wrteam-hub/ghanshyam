@@ -357,8 +357,8 @@ window.SITE_CONTENT = {
         items: [
           { icon: "glass", label: "Glass" },
           { icon: "ceramics", label: "Tiles and sanitaryware" },
-          { icon: "foundry", label: "Refractories" },
-          { icon: "construction", label: "Engineered stone" }
+          { icon: "foundry", object: "refractory", label: "Refractories" },
+          { icon: "construction", object: "stone", label: "Engineered stone" }
         ]
       },
       faq: {
@@ -434,7 +434,7 @@ window.SITE_CONTENT = {
         items: [
           { icon: "paint", label: "Paints and coatings" },
           { icon: "ceramics", label: "Glazes and ceramic bodies" },
-          { icon: "construction", label: "Engineered stone" },
+          { icon: "construction", object: "stone", label: "Engineered stone" },
           { icon: "fibre", label: "Fibreglass" },
           { icon: "rubber", label: "Rubber and plastics" }
         ]
@@ -1256,6 +1256,10 @@ window.SITE_CONTENT = {
     sieveMesh: "Mesh",
     sieveCoarse: "Coarse",
     opensInNewTab: "(opens in a new tab)",
+    motionOff: "Pause all movement",             /* the small round button beside WhatsApp */
+    motionOn: "Play all movement",
+    back: "Scroll back",                         /* the two arrows beside the products */
+    forward: "Scroll forward",
     specSheetMessage: "Please send the full spec sheet for {grade}.",
     productMessage: "Please send price and availability for {product}."
   },
