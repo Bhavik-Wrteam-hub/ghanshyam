@@ -22,6 +22,7 @@
       h('h3', { class: 'year__n' }, ms.year),
       h('h4', { class: 'year__title' }, ms.title),
       h('p', { class: 'year__text' }, ms.text),
+      ms.theme && !isNew ? h('p', { class: 'year__theme', text: ms.theme }) : null,
       isNew ? h('div', { class: 'year__new' },
         h('img', { src: 'assets/img/land/' + co.id + '-480.webp', width: 480, height: 360, alt: '', loading: 'lazy', decoding: 'async' }),
         h('div', null,
@@ -33,7 +34,7 @@
   GG.sections.journey = {
     render: function (root, C) {
       var j = C.journey, total = GG.companies().length, t = j.today;
-      var list = (GG.deep(j.milestones) || []).map(function (m) { return { year: GG.txt(m.year), company: m.company, title: GG.txt(m.title), text: GG.txt(m.text) }; });
+      var list = (GG.deep(j.milestones) || []).map(function (m) { return { year: GG.txt(m.year), company: m.company, title: GG.txt(m.title), text: GG.txt(m.text), theme: m.theme ? GG.txt(m.theme) : '' }; });
       root.appendChild(h('div', { class: 'journey__win' },
         h('div', { class: 'container' },
           h('div', { class: 'journey__head' }, GG.head(j, 'journey-title')),

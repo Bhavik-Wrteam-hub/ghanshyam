@@ -106,7 +106,7 @@
         var l = looks[k % looks.length], a = l.i * 72 * D, side = l.side, az = (l.i === 4 ? -72 : l.i * 72) + l.turn;   /* -72: the short way round */
         return { el: el, a: .5, v: .5, hold: k ? .16 : .1, state: {
           shot: { az: az, el: l.el, w: l.w, h: l.w * .58, x: Math.sin(a) * l.out + Math.cos(a) * side, y: l.y, z: Math.cos(a) * l.out - Math.sin(a) * side, sx: .34, sy: -.05, hz: -Math.sin((l.el - 3) * D) + .04, hw: .13, sky: .24 },
-          tall: { w: l.w * .82, h: l.w * .5, sx: 0, sy: .42, el: l.el + 3 }, mood: l.mood, slide: S.ORDER.map(function (_, q) { return q === l.i ? 1.6 : 0; }), haze: .96, hazeTo: 68, hazeCol: l.col, hazeTall: .95, tone: 'light' } };
+          tall: S.horizon({ w: l.w * .82, h: l.w * .5, sx: 0, sy: .42, el: l.el + 3 }, .2), mood: l.mood, slide: S.ORDER.map(function (_, q) { return q === l.i ? 1.6 : 0; }), haze: .96, hazeTo: 68, hazeCol: l.col, hazeTall: .95, tone: 'light' } };
       }) });
     }
   };

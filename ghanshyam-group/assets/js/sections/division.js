@@ -88,11 +88,11 @@
   };
   /* where the land sits in the picture: under the name, beside the words, above them on phones */
   var SEAT = {
-    hero: { sx: .02, sy: -.17, hz: -.10, hw: .12, sky: .2 }, heroTall: { w: 12.7, h: 9, sx: 0, sy: .27, el: 18, hz: -.12, sky: .2 },
-    side: { sx: .34, sy: -.10, hw: .12, sky: .22 }, sideTall: { sx: 0, sy: .46, sky: .2 }, tourTall: { sx: 0, sy: .25, sky: .2 }
+    hero: { sx: .02, sy: -.17, hz: -.10, hw: .12, sky: .2 }, heroTall: { w: 12.7, h: 9, sx: 0, sy: .27, el: 18 },
+    side: { sx: .34, sy: -.10, hw: .12, sky: .22 }, sideTall: { sx: 0, sy: .46 }, tourTall: { sx: 0, sy: .25 }
   };
   function shot(i, o, seat) { return S.near(i, { out: o.out, side: o.side, y: o.y, turn: o.turn, shot: Object.assign({ el: o.el, w: o.w, h: o.h, hz: -Math.sin(o.el * Math.PI / 180) + .13 }, seat) }); }
-  function tall(o, wide, seat) { return Object.assign({ w: o.w * (wide || .84), h: o.h * .95, hz: -Math.sin(o.el * Math.PI / 180) + .10 }, seat || SEAT.sideTall); }
+  function tall(o, wide, seat) { return S.horizon(Object.assign({ w: o.w * (wide || .84), h: o.h * .95, el: o.el }, seat || SEAT.sideTall), .2); }
   function hour(m) { return S.HOUR[m]; }
 
   /* A company's facts, after the year it began */
@@ -156,7 +156,7 @@
       function journey() { return after && document.documentElement.classList.contains('has-journey'); }
       /* after the sand pour: the heap of the 3D plant stands exactly where the poured heap stood, then the camera steps back */
       if (after) stops.push({ el: root, a: 0, v: 0, hold: .34, when: journey, state: { shot: GG.pourShot, mood: L.mood, tone: hr.tone, hazeCol: hr.hazeCol, birds: 0 } });
-      if (hero) stops.push({ el: hero, a: 0, v: 0, hold: .04, state: { shot: shot(i, L.hero, Object.assign({}, SEAT.hero, L.hero.sy == null ? null : { sy: L.hero.sy })), tall: Object.assign({}, SEAT.heroTall, L.hero.up == null ? null : { sy: L.hero.up }), mood: L.mood, title: 1, tone: hr.tone, hazeCol: hr.hazeCol } });
+      if (hero) stops.push({ el: hero, a: 0, v: 0, hold: .04, state: { shot: shot(i, L.hero, Object.assign({}, SEAT.hero, L.hero.sy == null ? null : { sy: L.hero.sy })), tall: S.horizon(Object.assign({}, SEAT.heroTall, L.hero.up == null ? null : { sy: L.hero.up }), .27), mood: L.mood, title: 1, tone: hr.tone, hazeCol: hr.hazeCol } });
       L.over.forEach(function (o, k) {
         stops.push({ el: over, a: k, v: k ? 1 : (hero || after ? .1 : 0), hold: k ? 0 : .35, state: { shot: shot(i, o, SEAT.side), tall: tall(o, .8), mood: L.mood, haze: .9, hazeTall: .95, hazeCol: hr.hazeCol, tone: hr.tone } });
       });
@@ -385,7 +385,7 @@
         h('ul', { class: 'others', role: 'list' }, GG.companies().filter(function (x) { return x.id !== c.id; }).map(function (x) {
           return h('li', null, h('a', { class: 'other', href: x.page },
             h('img', { class: 'other__land', src: 'assets/img/land/' + x.id + '-960.webp', srcset: 'assets/img/land/' + x.id + '-480.webp 480w, assets/img/land/' + x.id + '-960.webp 960w', sizes: '(max-width: 700px) 84vw, 25vw', width: 960, height: 720, alt: '', loading: 'lazy', decoding: 'async' }),
-            h('span', { class: 'other__name', text: x.name }), h('span', { class: 'other__tag', text: x.tagline })));
+            h('span', { class: 'other__name', text: x.name }), h('span', { class: 'other__tag', text: x.tagline }), h('span', { class: 'other__since', sample: x.since, text: GG.txt(C.division.since) + ' ' + GG.txt(x.since) })));
         }))));
       root.appendChild(GG.cut(41));
     }

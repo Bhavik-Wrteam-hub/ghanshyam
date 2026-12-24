@@ -9,6 +9,8 @@
 .site-header::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0; background: rgba(244, 247, 248, .93); box-shadow: 0 1px 0 var(--line); transition: opacity .3s linear; }
 .site-header.on-dark::before { background: rgba(6, 26, 36, .93); box-shadow: 0 1px 0 var(--line-night); }
 .site-header.is-solid::before, .site-header.biz-open::before, .site-header.menu-open::before { opacity: 1; }
+/* phones: a little haze under the green logo, where the sky is at its bluest */
+@media (max-aspect-ratio: 82/100) { .site-header::after { content: ""; position: absolute; inset: 0 0 -26px; z-index: -2; pointer-events: none; background: linear-gradient(rgba(246, 250, 252, .62), rgba(246, 250, 252, .34) 58%, rgba(246, 250, 252, 0)); transition: opacity .3s linear; } .site-header.on-dark::after { opacity: 0; } }
 .site-header.biz-open, .site-header.menu-open { color: var(--ink); }
 .site-header.biz-open::before, .site-header.menu-open::before { background: var(--salt); }
 

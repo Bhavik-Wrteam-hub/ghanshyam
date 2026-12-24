@@ -7,6 +7,7 @@
 .quality__in { position: relative; pointer-events: none; }
 .quality__text { width: min(38rem, 44vw); padding-block: 5rem 3rem; }
 .quality__text .btn, .quality__text .link { pointer-events: auto; }
+.quality__lede { max-width: 38rem; padding-top: clamp(1.1rem, 2vw, 1.8rem); }
 .quality .section-head .h2 { font-size: clamp(2.2rem, min(4.5vw, 8svh), 4.8rem); }
 
 .test { display: grid; margin-top: clamp(1.6rem, 4.4vh, 3rem); padding-top: clamp(1.2rem, 3vh, 2rem); border-top: 2px solid var(--ink); }
@@ -48,7 +49,9 @@
 @media (max-aspect-ratio: 82/100) {
   .quality__win { align-items: end; padding-top: 58svh; }
   .quality__rig { display: none; }
-  .quality__text { width: 100%; padding-block: 0 3rem; }
+  /* the test comes right under the title, so the sieves stay in the picture while the button is held */
+  .quality__text { width: 100%; padding-block: 0 3rem; display: flex; flex-direction: column; }
+  .quality__lede { order: 1; padding-top: 1.8rem; }
   .test__hint { display: none; }
   .hold { width: 100%; }
   .held__row { width: 10rem; margin-top: -1.5rem; padding-left: 26px; }

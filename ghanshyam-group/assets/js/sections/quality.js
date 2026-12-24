@@ -16,7 +16,7 @@
       root.appendChild(h('div', { class: 'quality__win' },
         h('div', { class: 'quality__rig', 'aria-hidden': 'true' }),
         h('div', { class: 'container quality__in' }, h('div', { class: 'quality__text' },
-          GG.head(q, 'quality-title'),
+          GG.head({ title: q.title }, 'quality-title'), h('p', { class: 'lede quality__lede', text: q.lede }),
           h('div', { class: 'test' },
             h('div', { class: 'test__ask' },
               h('h3', { class: 'h3', text: sv.title }), h('p', { class: 'test__intro', text: sv.intro }),

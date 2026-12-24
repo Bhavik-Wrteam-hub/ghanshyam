@@ -2,7 +2,7 @@
    BASE: reset, type, buttons, the loader and review mode.
    ========================================================================== */
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: calc(var(--nav-h) + 12px); background: var(--salt); }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding: calc(var(--nav-h) + 12px) 0 calc(var(--fab-clear) + 6px); background: var(--salt); }
 body {
   margin: 0;
   background: var(--salt);

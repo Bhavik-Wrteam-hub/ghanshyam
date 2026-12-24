@@ -14,9 +14,10 @@ import puppeteer from 'puppeteer-core';
 import { existsSync } from 'node:fs';
 
 const CHROMES = [process.env.CHROME, '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', 'C:/Program Files/Google/Chrome/Application/chrome.exe'];
-export const launch = () => puppeteer.launch({
+/* strict: the browser as a visitor has it, without leave to read other files on the disk */
+export const launch = ({ strict = false } = {}) => puppeteer.launch({
   executablePath: CHROMES.find((p) => p && existsSync(p)), headless: true, protocolTimeout: 120000,
-  args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--hide-scrollbars', '--allow-file-access-from-files', '--no-first-run', '--no-default-browser-check', '--mute-audio'],
+  args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--hide-scrollbars', '--no-first-run', '--no-default-browser-check', '--mute-audio', ...(strict ? [] : ['--allow-file-access-from-files'])],
 });
 export const nap = (ms) => new Promise((r) => setTimeout(r, ms));
 

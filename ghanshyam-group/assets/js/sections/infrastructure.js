@@ -96,7 +96,7 @@
         scene: 'island', tone: function () { return S.toneOf(w); },
         stops: [
           { el: win, a: 0, v: 0, hold: .55, state: { shot: shot(WHOLE), tall: tall(WHOLE, .84), mood: 'night', haze: .82, hazeTall: .94, hazeTo: 52, hazeCol: night.hazeCol, tone: 'dark', birds: 0 } },
-          { el: sunrise, a: 0, v: 0, hold: .5, state: { shot: shot(SUNRISE, { sx: 0, sy: -.42, hw: .12, sky: .2 }), tall: tall(SUNRISE, .72, { sx: 0, sy: -.36, sky: .2 }), mood: 'sunrise', haze: 0, hazeTall: 0, hazeCol: dawn.hazeCol, tone: 'light' } }
+          { el: sunrise, a: 0, v: 0, hold: .5, state: { shot: shot(SUNRISE, { sx: 0, sy: -.42, hw: .12, sky: .2 }), tall: S.horizon(Object.assign(tall(SUNRISE, .72, { sx: 0, sy: -.36 }), { el: SUNRISE.el }), .52), mood: 'sunrise', haze: 0, hazeTall: 0, hazeCol: dawn.hazeCol, tone: 'light' } }
         ],
         live: function (world, y, dt) {
           var k = world.want.shot, name, gone = (y - w.y) / S.H, a = 1 - S.smooth(.42, .78, gone), e;

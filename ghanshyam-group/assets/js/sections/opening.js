@@ -147,7 +147,7 @@
       { mood: 'sunrise', haze: .9, hazeCol: [253, 243, 220], tone: 'light', s: { out: 7.6, side: 0, y: .9, turn: 5, shot: { el: 13, w: 16.4, h: 9.6, sx: .33, sy: -.10, hz: -.09, hw: .12, sky: .22 } } }
     ];
     looks.forEach(function (l, i) {
-      var shot = S.near(i, l.s), tall = { w: 12.8, h: 9, sx: 0, sy: .50, el: 17, hz: -.14, sky: .2 };
+      var shot = S.near(i, l.s), tall = S.horizon({ w: 12.8, h: 9, sx: 0, sy: .50, el: 17 }, .19);
       list.push({ el: q('#world-' + S.ORDER[i]), a: 0, v: .12, hold: .62, state: { shot: shot, tall: tall, mood: l.mood, slide: S.slot(i, 2.1), haze: l.haze, hazeTall: .94, hazeCol: l.hazeCol, tone: l.tone } });
     });
     return list;

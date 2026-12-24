@@ -82,7 +82,7 @@
 
 /* ---- Products: one picture on each side of a turning block ------------------------------------------ */
 .dproducts { background: linear-gradient(var(--salt), var(--salt-2)); padding-bottom: clamp(3rem, 6vw, 6rem); }
-.goods { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); column-gap: clamp(30px, 6vw, 110px); margin-top: clamp(1rem, 3vw, 3rem); }
+.goods { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); column-gap: clamp(30px, 6vw, 110px); margin-top: -9svh; }   /* the block stands in the middle of its screen: draw it up to the title */
 .goods__stage { position: sticky; top: 0; height: 100svh; min-height: 540px; align-self: start; display: grid; place-items: center; }
 .prism { --w: min(33vw, 58svh, 540px); --h: calc(var(--w) * .92); position: relative; width: var(--w); height: var(--h); perspective: 1900px; perspective-origin: 50% -60%; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
 .prism.is-drag { cursor: grabbing; }
@@ -165,6 +165,7 @@
 .other__name { padding-top: .5rem; font-size: clamp(1.15rem, 1.5vw, 1.45rem); font-weight: 660; letter-spacing: -0.024em; line-height: 1.2; background: linear-gradient(var(--gold), var(--gold)) 0 100% / 0 3px no-repeat; justify-self: start; transition: background-size var(--dur-2) var(--ease-out); }
 .other:hover .other__name { background-size: 100% 3px; }
 .other__tag { padding-top: .3rem; color: var(--ink-2); }
+.other__since { justify-self: start; padding-top: .3rem; color: var(--ink-2); font-size: var(--fs-small); }
 @media (max-width: 760px) { .others { grid-template-columns: 1fr 1fr; gap: 1.8rem 14px; } }
 
 /* ---- Phones and upright tablets: the land above, the words below ------------------------------------------ */

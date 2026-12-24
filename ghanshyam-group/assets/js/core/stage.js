@@ -37,12 +37,12 @@
   S.five = five; S.smooth = smooth; S.clamp = clamp; S.lerp = lerp;
   S.portrait = function () { return portrait; };
 
-  /** Puts the horizon at a height of the screen (0 is the top edge, 1 the bottom) and lets
-      the sky run out at the top edge. A phone looks down on the land, so without this its
-      picture would be all salt and no sky. .2126 is half the lens, see camera.js. */
+  /** Puts the horizon at a height of the screen (0 is the top edge, 1 the bottom). A phone
+      looks down on the land, so without this its picture would be all salt and no sky.
+      .2126 is half the lens, see camera.js. */
   S.horizon = function (o, at) {
     var ray = function (y) { return Math.sin(Math.atan((1 - 2 * y - o.sy) * .2126) - o.el * Math.PI / 180); };
-    o.hz = ray(at); o.sky = (ray(0) - o.hz) * 1.04; if (o.hw === undefined) o.hw = .07; return o;
+    o.hz = ray(at); o.sky = (ray(0) - o.hz) / .64; if (o.hw === undefined) o.hw = .07; return o;   /* .64: as far up the sky as the top edge of a wide screen, where the logo stands */
   };
 
   /* ---- States --------------------------------------------------------------------- */
