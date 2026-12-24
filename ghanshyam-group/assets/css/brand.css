@@ -12,15 +12,15 @@
 .bg-cover { min-height: min(100svh - 74px, 56vw); background: #A9CDEF url("../img/world/dawn.webp") center bottom / cover no-repeat; padding-top: clamp(1.8rem, 3.6vw, 4rem); }
 .bg-cover__title { font-size: var(--fs-hero); font-weight: 700; font-stretch: 112%; letter-spacing: -0.05em; line-height: .88; }
 .bg-cover__version { padding-top: 1.4rem; font-weight: 600; font-size: var(--fs-h4); letter-spacing: -0.015em; }
-.bg-intro { padding-top: clamp(3.4rem, 7vw, 7rem); }
+.bg-intro { padding-top: clamp(3rem, 5.2vw, 5.75rem); }
 .bg-intro p { max-width: 62rem; font-size: clamp(1.4rem, 2.5vw, 2.5rem); font-weight: 560; font-stretch: 104%; letter-spacing: -0.028em; line-height: 1.28; text-wrap: pretty; }
 
-.bg-sec { padding-block: clamp(4.5rem, 9vw, 9.5rem); }
+.bg-sec { padding-block: clamp(3.5rem, 5.8vw, 6.25rem); }
 [id] { scroll-margin-top: 84px; }
 .bg-sec--salt2 { background: var(--salt-2); }
 .bg-sec__head { display: grid; gap: clamp(1rem, 1.8vw, 1.6rem); margin-bottom: clamp(2.4rem, 5vw, 5rem); max-width: 60rem; }
 .bg-sec__head .lede { max-width: 40rem; }
-.bg-subhead { margin-top: clamp(3.4rem, 6vw, 6.4rem); }
+.bg-subhead { margin-top: clamp(2.8rem, 4.4vw, 4.75rem); }
 .bg-subhead--first { margin-top: 0; }
 .bg-subtext { max-width: 39rem; padding: .5rem 0 1.5rem; color: var(--ink-2); text-wrap: pretty; }
 .on-dark .bg-subtext { color: var(--on-night-2); }

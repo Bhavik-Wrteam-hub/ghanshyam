@@ -2,7 +2,6 @@
    WHERE WE WORK: Kutch as a slab of ground, then the globe.
    ========================================================================== */
 .presence { position: relative; }
-.kutch { padding-bottom: clamp(5rem, 9vw, 9rem); }
 .kutch__in { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(20px, 4vw, 72px); align-items: center; }
 .kutch__text { display: grid; gap: clamp(1.1rem, 2vw, 1.8rem); }
 .sites { display: grid; grid-template-columns: 1fr 1fr; column-gap: 1.6rem; margin-top: .4rem; }
@@ -40,7 +39,7 @@
 /* ---- the globe --------------------------------------------------------------------------- */
 .beyond { position: relative; color: var(--on-night); min-height: 112svh; display: flex; align-items: center; overflow: hidden; cursor: grab; }
 .beyond.is-held { cursor: grabbing; user-select: none; }
-.beyond__in { display: grid; gap: clamp(1.8rem, 3.4vw, 3.4rem); padding-block: clamp(8rem, 14vw, 13rem) clamp(4rem, 8vw, 8rem); }
+.beyond__in { display: grid; gap: clamp(1.8rem, 3.4vw, 3.4rem); padding-block: clamp(5.5rem, 8vw, 8.5rem) clamp(3.25rem, 5.6vw, 6rem); }
 .beyond__in > .h2 { max-width: min(36rem, 44vw); cursor: auto; }
 .beyond__lists { display: grid; gap: 1.5rem; max-width: min(35rem, 42vw); cursor: auto; }
 .reach__title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .7em; font-weight: 560; font-size: 1.0625rem; color: var(--on-night-2); }

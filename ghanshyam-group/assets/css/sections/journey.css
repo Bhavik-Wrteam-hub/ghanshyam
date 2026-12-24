@@ -32,7 +32,7 @@
 .tick.is-on { opacity: .8; }
 .tick.is-now { opacity: 1; color: var(--gold-bright); }
 
-.awards__list { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 clamp(20px, 2.6vw, 44px); margin-top: clamp(2.2rem, 5vw, 5rem); }
+.awards__list { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 clamp(20px, 2.6vw, 44px); margin-block: clamp(2rem, 3.6vw, 3.75rem) -2rem; }   /* -2rem: the last row needs no space under it */
 .award { border-top: 2px solid var(--ink); padding: 1rem 0 2rem; }
 .award__year { font-size: clamp(2.2rem, 4.2vw, 4.2rem); font-weight: 700; font-stretch: 108%; letter-spacing: -0.05em; line-height: 1; color: var(--emerald); }
 .award__title { padding-top: 1.2rem; font-size: clamp(1.15rem, 1.5vw, 1.4rem); font-weight: 640; letter-spacing: -0.02em; line-height: 1.2; }

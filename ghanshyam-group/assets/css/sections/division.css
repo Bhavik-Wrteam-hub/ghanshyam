@@ -83,7 +83,7 @@
 }
 
 /* ---- Products: one picture on each side of a turning block ------------------------------------------ */
-.dproducts { background: linear-gradient(var(--salt), var(--salt-2)); padding-bottom: clamp(3rem, 6vw, 6rem); }
+.dproducts { background: linear-gradient(var(--salt), var(--salt-2)); padding-bottom: 0; }   /* the last block already has half a screen under it */
 .goods { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); column-gap: clamp(30px, 6vw, 110px); margin-top: -9svh; }   /* the block stands in the middle of its screen: draw it up to the title */
 .goods__stage { position: sticky; top: 0; height: 100svh; min-height: 540px; align-self: start; display: grid; place-items: center; }
 .prism { --w: min(33vw, 58svh, 540px); --h: calc(var(--w) * .92); position: relative; width: var(--w); height: var(--h); perspective: 1900px; perspective-origin: 50% -60%; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
@@ -108,6 +108,7 @@
 .season__months li { padding: .55rem 0 .5rem; border-top: 6px solid rgba(10, 42, 50, .14); font-size: var(--fs-micro); line-height: 1; text-align: center; color: var(--ink-3); }
 .season__months .is-on { border-color: var(--gold); color: var(--ink); font-weight: 700; }
 @media (max-width: 900px) {
+  .dproducts { padding-bottom: 1.5rem; }
   .goods { grid-template-columns: minmax(0, 1fr); margin-top: 0; }
   .goods__stage { z-index: 2; height: 50svh; min-height: 300px; padding-top: 34px; margin-inline: calc(var(--gutter) * -1); background: linear-gradient(#EFF3F5 86%, rgba(239, 243, 245, 0)); }
   .prism { --w: min(58vw, 34svh); perspective: 1200px; }

@@ -97,8 +97,9 @@
       var D = Math.PI / 180, blocks = [head].concat(goods).map(function (el) { return { el: el, inner: el.firstElementChild, o: -1 }; });
       /* on an upright screen each promise waits at the foot of the picture, then makes room for the next */
       function fade() {
-        blocks.forEach(function (b) {
-          var o = 1; if (S.portrait()) { var r = b.el.getBoundingClientRect(); o = Math.min(1 - S.smooth(.02, .24, 1 - r.bottom / S.H), S.smooth(.10, .34, 1 - r.top / S.H)); }
+        blocks.forEach(function (b, k) {
+          var o = 1, on = k ? 0 : .13;   /* on: the title does not wait at the foot like the promises, so it stays until it reaches the land */
+          if (S.portrait()) { var r = b.el.getBoundingClientRect(); o = Math.min(1 - S.smooth(.02 + on, .24 + on, 1 - r.bottom / S.H), S.smooth(.10, .34, 1 - r.top / S.H)); }
           if (Math.abs(o - b.o) > .004) { b.o = o; b.inner.style.opacity = o === 1 ? '' : o.toFixed(3); }
         });
       }
