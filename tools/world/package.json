@@ -6,7 +6,16 @@
   "scripts": {
     "build": "node build.mjs",
     "watch": "node build.mjs --watch",
-    "pack": "node pack.mjs"
+    "pack": "node pack.mjs",
+    "slim": "node slim.mjs",
+    "objects": "node objects.mjs",
+    "dots": "node dots.mjs",
+    "land": "node posters.mjs land",
+    "stills": "node posters.mjs scenes",
+    "hours": "node posters.mjs hours",
+    "previews": "node posters.mjs previews",
+    "shoot": "node shoot.mjs",
+    "check": "node check.mjs"
   },
   "dependencies": {
     "lenis": "1.3.32",
