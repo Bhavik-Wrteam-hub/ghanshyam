@@ -162,10 +162,10 @@ window.SITE_CONTENT = {
        logoLabel      the label under GHANSHYAM in this company's logo
        since          the year it began ({kaolin.since} in sentences)
        tagline        one short line, used in the menu and on the homepage
-       summary        two sentences for the homepage card
-       image          its photo (homepage, menu, its own page)
-       facts          [label, value] pairs for its cards and page
-       keyProducts    the short product list on the homepage card
+       summary        two sentences for its stop on the homepage
+       image          its photo. Not shown now: its 3D land took the place
+       facts          [label, value] pairs, on the homepage and its page
+       keyProducts    the short product list on the homepage
        cta            its main button, and the wording on its form's button
        meta           its page's browser-tab title and search description
        hero, overview, products, process, industries, faq, contact
@@ -185,7 +185,7 @@ window.SITE_CONTENT = {
       tagline: "Washed, sized and tested sand.",
       summary: S("Silica sand in five grades for glass, foundry, construction and water filters. Every lot is tested in our own lab before it ships."),
       image: photo("company-silica", "A cone of white silica sand on a pale stone block"),
-      film: footage("silica", "A stream of white silica sand pouring onto a cone on a pale stone block"),            /* its short film: its page and its layer on the homepage */
+      film: footage("silica", "A stream of white silica sand pouring onto a cone on a pale stone block"),            /* its short film, on its own page (the silica page shows the quarry film instead) */
       facts: S([["Capacity", "{capacity.silica} a month"], ["Grades", "5"]]),
       /* keyProducts: the five grades are listed automatically from SILICA SAND below */
       cta: { label: "Request a sample", submit: "Request my sample" },
@@ -231,7 +231,7 @@ window.SITE_CONTENT = {
       tagline: "White clay, refined.",
       summary: S("Washed kaolin for ceramic bodies, glazes, paper and paint. Mined at our own Kutch deposit and refined in our own plant next door."),
       image: photo("company-kaolin", "A lump of raw white kaolin clay on a pale grey surface"),
-      film: footage("kaolin", "Fine clay dust drifting around a lump of raw white kaolin"),            /* its short film: its page and its layer on the homepage */
+      film: footage("kaolin", "Fine clay dust drifting around a lump of raw white kaolin"),            /* its short film, on its own page (the silica page shows the quarry film instead) */
       facts: S([["Brightness", "82 to 88%"], ["Capacity", "{capacity.kaolin} a month"]]),
       keyProducts: S(["Ceramic grade kaolin", "Paper grade kaolin", "Levigated china clay", "Calcined kaolin, on request"]),
       cta: { label: "Request a sample", submit: "Request my sample" },
@@ -309,7 +309,7 @@ window.SITE_CONTENT = {
       tagline: "Where the group began.",
       summary: S("The group's first company. It mines, sorts and trades feldspar, quartz and ball clay for glass, ceramics and refractories."),
       image: photo("company-minerals", "Clear quartz crystals beside pink feldspar on a pale surface"),
-      film: footage("minerals", "Light moving across clear quartz crystals and pink feldspar"),            /* its short film: its page and its layer on the homepage */
+      film: footage("minerals", "Light moving across clear quartz crystals and pink feldspar"),            /* its short film, on its own page (the silica page shows the quarry film instead) */
       facts: S([["Minerals", "6"], ["Markets", "{group.states} states"]]),
       keyProducts: S(["Potash and soda feldspar", "Quartz lumps and grits", "Ball clay", "Bentonite, traded"]),
       cta: { label: "Request a quote", submit: "Request my quote" },
@@ -387,7 +387,7 @@ window.SITE_CONTENT = {
       tagline: "Ground to the micron.",
       summary: S("Grinding and micronising for silica flour, quartz powder and feldspar powder, with air classifiers that hold a tight particle size."),
       image: photo("company-processors", "Inside a mineral grinding plant: a large ball mill, a cyclone and a hopper of fine powder, with a worker in a hard hat walking the aisle", { focus: "82% 50%" }),
-      film: footage("processors", "A ball mill turning in the grinding plant as fine powder streams into a hopper"),            /* its short film: its page and its layer on the homepage */
+      film: footage("processors", "A ball mill turning in the grinding plant as fine powder streams into a hopper"),            /* its short film, on its own page (the silica page shows the quarry film instead) */
       facts: S([["Mills", "4 ball mills"], ["Capacity", "{capacity.processors} a month"]]),
       keyProducts: S(["Silica flour, 200 to 400 mesh", "Quartz powder", "Feldspar powder", "Custom grinding (job work)"]),
       cta: { label: "Request a sample", submit: "Request my sample" },
@@ -465,7 +465,7 @@ window.SITE_CONTENT = {
       tagline: "Grain of a different kind.",
       summary: S("It began as a green belt around the quarry. Today it is an 80-acre drip-irrigated farm growing Kutchi dates, pomegranate, groundnut and cumin."),
       image: photo("company-farm", "Rows of young crops on drip irrigation lines at sunset, with round thatched huts and low hills behind", { focus: "40% 50%" }),
-      film: footage("farm", "A slow flight along rows of young crops on drip lines at sunset"),            /* its short film: its page and its layer on the homepage */
+      film: footage("farm", "A slow flight along rows of young crops on drip lines at sunset"),            /* its short film, on its own page (the silica page shows the quarry film instead) */
       facts: S([["Area", "80 acres"], ["Irrigation", "100% drip"]]),
       keyProducts: S(["Kutchi dates (kharek)", "Pomegranate", "Groundnut", "Cumin"]),
       cta: { label: "Send a trade enquiry", submit: "Send my enquiry" },
@@ -567,7 +567,7 @@ window.SITE_CONTENT = {
   },
 
   /* ==========================================================================
-     GROUP HERO: the first screen. The group's opening, then one film per business.
+     GROUP HERO: the first screen. The title in the sky over the 3D island.
      ========================================================================== */
   groupHero: {
     kicker: "{company.region} · Since {company.founded}",
@@ -578,38 +578,14 @@ window.SITE_CONTENT = {
     proof: ["{company.years}+ years", "{group.companies} companies", "{group.states} states and {group.countries} countries"],
     visit: "Visit",
 
-    /* THE COMPANY BAR: all five companies, each a single tap away the moment
-       the page opens: under the menu on larger screens, under the headline on
-       phones. Each name, colour dot and link comes from that company's entry
-       under THE FIVE BUSINESSES (short is the name shown, name is the one
-       read aloud).
-         label: the bar's name, read aloud by screen readers */
+    /* THE FIVE FLAGS: all five companies, each a single tap away the moment the
+       page opens: a flag on its own piece of land on larger screens, a row of
+       buttons under the island on phones. Each name and link comes from that
+       company's entry under THE FIVE BUSINESSES (short is the name shown, name
+       is the one read aloud).
+         label: the row's name, read aloud by screen readers */
     companyBar: {
       label: "Our companies"
-    },
-
-    /* THE FIRST SCREEN: one film per company. As the page scrolls, each
-       company's film fades in and plays while it is in view, one at a time.
-       Each company's name, line and summary come from its own entry above.
-
-       PLACEHOLDER FILMS (hence S): made with Gemini until real footage of
-       each business exists. Put a new film at generated-images/branches/<file>.mp4
-       and run tools/branch-films.sh. See README "The branch films".
-         file:  its name in assets/video/branches
-         focus: the part of the picture to keep when a screen crops it */
-    film: {
-      still: "assets/video/hero/group-poster.jpg",      /* shown only if a video and its poster cannot load */
-      branches: S([
-        { company: "silica", file: "silica", focus: "72% 60%" },
-        { company: "kaolin", file: "kaolin", focus: "80% 60%" },
-        { company: "minerals", file: "minerals", focus: "68% 55%" },
-        { company: "processors", file: "processors", focus: "78% 55%" },
-        { company: "farm", file: "farm", focus: "68% 60%" }
-      ]),
-      scrollCue: "Scroll",
-      pauseLabel: "Pause videos",
-      playLabel: "Play videos",
-      placeholderNote: "Placeholder film"
     }
   },
 
@@ -632,7 +608,8 @@ window.SITE_CONTENT = {
     /* The film beside these words: an excavator at work. A PLACEHOLDER (hence S)
        until real footage of the group's own machines exists. It carries no
        maker's name or logo on purpose. See README "The About film".
-         base: its files in assets/video/about  focus: the part to keep when cropped */
+         base: its files in assets/video/about  (focus and focusSmall belonged
+         to the earlier layout and are not used now) */
     film: S({
       base: "assets/video/about/excavator",
       alt: "An orange excavator scooping pale sand from a heap and loading it into a parked orange dump truck, in front of a layered quarry wall at golden hour",
@@ -643,8 +620,8 @@ window.SITE_CONTENT = {
   },
 
   /* ==========================================================================
-     OUR BUSINESSES: one card per company (the words come from THE FIVE
-     BUSINESSES above; these are only the section's own labels)
+     OUR BUSINESSES: the walk round the island, one stop per company (the words
+     come from THE FIVE BUSINESSES above; these are only the shared labels)
      ========================================================================== */
   businesses: {
     kicker: "Our businesses",
@@ -725,11 +702,12 @@ window.SITE_CONTENT = {
   },
 
   /* ==========================================================================
-     OUR JOURNEY: the growth timeline. As the visitor scrolls, a stream of
-     sand runs down one line and lights each year as it reaches it.
-     company: one of silica, kaolin, minerals, processors, farm
-     media (optional): photo(...) or footage(...) beside that year.
-     theme (for years without media): a short headline facing the card.
+     OUR JOURNEY: the growth timeline. As the visitor scrolls, sand pours into a
+     glass column, and each new company adds its own layer.
+     company: one of silica, kaolin, minerals, processors, farm. In the year a
+              company begins, its 3D piece stands beside the words.
+     theme (optional): a short headline over a year that has no new company.
+     media: a photo or film for that year. Not shown now, kept for later.
      ========================================================================== */
   journey: {
     kicker: "Our journey",
@@ -775,7 +753,7 @@ window.SITE_CONTENT = {
   /* ==========================================================================
      LEADERSHIP (sample names and roles: replace with the real team)
      A portrait is optional. Add  image: photo("leader-file-name", "Portrait of ...", { w: 900, h: 900 })
-     and until then the card shows the person's initials.
+     Without one, the row shows the name, the role and the line.
      ========================================================================== */
   leadership: {
     kicker: "Leadership",
@@ -791,8 +769,9 @@ window.SITE_CONTENT = {
 
   /* ==========================================================================
      WHERE WE WORK: the group's sites in Kutch, and where its materials go
-     sites: x and y are % positions on the map picture. company: a business's
-     code name, or "group" (head office) or "port".
+     sites: x and y are % positions on the relief map of Kutch (0, 0 is its top
+     left corner). company: a business's code name, or "group" (head office) or
+     "port". The states and countries light up on the 3D globe.
      ========================================================================== */
   presence: {
     kicker: "Where we work",
@@ -809,8 +788,8 @@ window.SITE_CONTENT = {
       { x: 56.5, y: 78.3, label: "Mundra port", place: "60 km from the plant", company: "port" },
       { x: 87.5, y: 62, label: "Kandla port", place: "90 km from the plant", company: "port" }
     ]),
-    /* The two reach cards beside the map: icon, title, the count (worked out
-       from the list under it) and the list itself */
+    /* The words beside the globe: the title, the count (worked out from the
+       list under it) and the list itself */
     indiaTitle: "Across India",
     indiaIcon: "truck",
     indiaCount: "{group.states} states",
@@ -851,8 +830,7 @@ window.SITE_CONTENT = {
       { quote: "Their quartz powder holds the same size curve every lot, so our paint line never has to adjust.", role: "R&D Head", org: "Paint manufacturer, Vapi", company: "processors" },
       { quote: "In the monsoon, when other suppliers missed dispatches, Ghanshyam kept our line running.", role: "Plant Head", org: "Tile manufacturer, Morbi", company: "silica" }
     ]),
-    /* Clients under the quotes, shown as a slow running strip. SAMPLE: each
-       slot only names a kind of buyer, with an icon from the icon set.
+    /* Clients under the quotes. SAMPLE: each slot only names a kind of buyer.
        Replace with real clients' logos, with their permission:
          { name: "Company name", logo: "assets/img/clients/file-name.svg" }
        Never show a company's logo without its permission. */
@@ -873,7 +851,7 @@ window.SITE_CONTENT = {
 
   /* ==========================================================================
      RESPONSIBILITY (CSR): what the group puts back. All figures are samples.
-     value and unit make the big number on each card.
+     value and unit make the big number of each one.
      ========================================================================== */
   csr: {
     kicker: "Corporate responsibility",
@@ -1035,8 +1013,8 @@ window.SITE_CONTENT = {
   },
 
   /* ==========================================================================
-     MANUFACTURING PROCESS (silica page). media: the clip or photo shown
-     beside the list while that step is the one being read.
+     MANUFACTURING PROCESS (silica page). The camera walks through the 3D plant,
+     one stop per step. media: the small clip or photo beside that step.
      ========================================================================== */
   process: {
     kicker: "How we make it",

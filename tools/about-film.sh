@@ -5,9 +5,8 @@
 #            generated-images/about/truck-leave.mp4    the full truck drives away (optional)
 #            generated-images/about/truck-arrive.mp4   the next truck backs in (optional)
 #   output   ghanshyam-group/assets/video/about/
-#              excavator-large.mp4 / .webm   1080 x 1320 (desktop, tablets)
-#              excavator-small.mp4 / .webm   720 x 880 (phones, slow connections)
-#              excavator.webp, excavator-small.webp   poster frames
+#              excavator-large.mp4   1080 x 1320
+#              excavator.webp        its still (phones, "reduce motion", slow connections)
 #
 # Each shot starts on the picture the one before it ended on, so a dissolve of a
 # few frames joins them and the last shot runs back into the first. Until both
@@ -28,7 +27,6 @@ FPS=24
 JOIN=6                # frames of dissolve between two shots
 LOOP=12               # frames of dissolve where the film returns to its start
 CRF="${CRF:-23}"
-VP9="${VP9:-33}"
 
 command -v ffmpeg >/dev/null || { echo "ffmpeg is missing: brew install ffmpeg"; exit 1; }
 command -v cwebp >/dev/null || { echo "cwebp is missing: brew install webp"; exit 1; }
@@ -80,22 +78,13 @@ h264() {
     -preset slow -crf "$CRF" -maxrate "$2" -bufsize "$2" -profile:v high -pix_fmt yuv420p -g 48 -keyint_min 24 \
     -sc_threshold 0 -movflags +faststart "$3"
 }
-vp9() {
-  ffmpeg -nostdin -loglevel error -y -i "$TMP/loop.mp4" -vf "$crop,scale=$1:-2:flags=lanczos" -an -c:v libvpx-vp9 \
-    -crf "$VP9" -b:v "$2" -maxrate "$2" -bufsize "$2" -row-mt 1 -tile-columns 1 -g 48 -deadline good -cpu-used 2 \
-    -pix_fmt yuv420p "$3"
-}
 poster() {
   ffmpeg -nostdin -loglevel error -y -i "$TMP/loop.mp4" -vf "$crop,scale=$1:-2:flags=lanczos" -frames:v 1 -pix_fmt rgb24 "$TMP/poster.png"
   cwebp -quiet -q 80 -metadata none "$TMP/poster.png" -o "$2"
 }
 
 h264 1080 "$(rate 6500 3400)" "$OUT/excavator-large.mp4"
-vp9  1080 "$(rate 5600 2600)" "$OUT/excavator-large.webm"
-h264 720  "$(rate 3200 1600)" "$OUT/excavator-small.mp4"
-vp9  720  "$(rate 2800 1200)" "$OUT/excavator-small.webm"
 poster 1080 "$OUT/excavator.webp"
-poster 720  "$OUT/excavator-small.webp"
 
 echo "${#shots[@]} shot(s), ${secs} s"
 for f in "$OUT"/excavator*; do echo "$(basename "$f"): $(( $(wc -c < "$f") / 1024 )) KB"; done
