@@ -62,12 +62,14 @@
       root.querySelectorAll('a[data-company]').forEach(function (a) {
         a.addEventListener('click', function () { document.dispatchEvent(new CustomEvent('gg:enquire', { detail: { company: a.getAttribute('data-company') } })); });
       });
-      S.window(root, { scene: 'island', title: true, stops: stops(root), live: live, tone: tone });
+      S.window(root, { scene: 'island', title: true, stops: stops(root), live: live, tone: tone, flat: function () { flat = true; seat(); } });
       S.tops.push(headline);
-      /* on an upright screen the names stand above the words, in the same block */
-      var tags = root.querySelector('.tags'), foot = root.querySelector('.hero__foot'), upright = matchMedia('(max-aspect-ratio: 82/100)');
-      function seat() { if (upright.matches) foot.insertBefore(tags, foot.firstChild); else parts.pin.insertBefore(tags, foot); }
-      upright.addEventListener('change', seat); seat();
+      /* the names stand on the land where there is room for flags; on an upright screen they
+         stand under it, and on a low or narrow one, or without 3D, beside it, above the words */
+      var tags = root.querySelector('.tags'), foot = root.querySelector('.hero__foot'), text = foot.querySelector('.hero__text');
+      var upright = matchMedia('(max-aspect-ratio: 82/100)'), tight = matchMedia('(max-width: 999px), (max-height: 599px)'), flat = false;
+      function seat() { if (upright.matches) foot.insertBefore(tags, foot.firstChild); else if (tight.matches || flat) text.insertBefore(tags, text.firstChild); else parts.pin.insertBefore(tags, foot); }
+      upright.addEventListener('change', seat); tight.addEventListener('change', seat); seat();
       S.onresize = headline; S.onready = headline;
       handle();
     }
@@ -133,7 +135,16 @@
       var high = Math.min(.64 * innerWidth, Math.max(120, (b - a) * 1.02)), mid = (a + b) / 2;
       return S.horizon({ w: 21.2 * .64 * innerWidth / high, h: 14, y: 1, el: 27, sx: 0, sy: 1 - 2 * (mid - high * .1) / S.H }, (mid - high / 2) / S.H);
     }
-    var hero = { shot: { az: -2, el: 22, w: 34, h: 14, y: 1.6, sx: .055, sy: -.17, hz: -.27, hw: .14, sky: .24 }, tall: upright, mood: 'dawn', title: 1, hazeTall: .84, hazeUp: 43, hazeCol: [250, 243, 238] };
+    /* Wide screens: the tips of the crystals touch the title and the island stands whole under
+       it and between the words, on a low laptop screen as on a large one. It is 1.41 times as
+       wide as it is high. */
+    function across() {
+      var t = q('.hero__title'), W = innerWidth, a = t.getBoundingClientRect().bottom - q('.hero').getBoundingClientRect().top - parseFloat(getComputedStyle(t).fontSize) * .3, b = S.H * .992;
+      var end = q('.hero__proof').getBoundingClientRect(), l = q('.hero__text').getBoundingClientRect().right + 10, r = (end.width ? end.left : W) - 10;
+      var high = Math.min(.41 * W, Math.max(200, b - a), Math.max(160, (r - l) / 1.41)), mid = (a + b) / 2, half = high * .705, x = Math.max(l + half, Math.min(r - half, W * .5275));
+      return S.horizon({ az: -2, el: 22, w: 34 * .41 * W / high, h: 14, y: 1.6, sx: x / W * 2 - 1, sy: 1 - 2 * (mid - high * .125) / S.H, hw: .14 }, (mid - high / 2) / S.H, .54);
+    }
+    var hero = { shot: across, tall: upright, mood: 'dawn', title: 1, hazeTall: .84, hazeUp: 43, hazeCol: [250, 243, 238] };
     var flower = { shot: { az: 0, el: 63, w: 38, h: 27, y: 0, sx: .37, sy: 0, hz: -.86, hw: .1, sky: .5 }, tall: { w: 25, h: 20, sx: 0, sy: -.30 }, mood: 'morning', slide: 1.5, haze: .0, hazeTall: 0 };
     var list = [
       { el: q('.hero'), a: 0, v: 0, hold: .04, state: hero },

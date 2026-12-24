@@ -105,9 +105,10 @@
         areas.forEach(function (a) { var b = a.getBoundingClientRect(); if (b.top <= line && b.bottom > line) el = a; });
         var win = el && GG.stage && GG.stage.windows.filter(function (w) { if (w.el === el) return true; if (!el.contains(w.el)) return false; var b = w.el.getBoundingClientRect(); return b.top <= line && b.bottom > line; })[0];
         var dark = win && win.tone && document.documentElement.classList.contains('no-3d') === false ? win.tone() === 'dark' : !!(el && el.classList.contains('on-dark'));
-        root.classList.toggle('on-dark', dark);
+        var panel = root.classList.contains('biz-open') || root.classList.contains('menu-open');
+        root.classList.toggle('on-dark', dark && !panel);   /* the open menu is light, whatever lies under it */
         root.classList.toggle('is-solid', !!el && (!win || !!win.solid) && !el.hasAttribute('data-clear'));   /* data-clear: a picture that fills the screen */
-        var open = root.classList.contains('biz-open') || root.classList.contains('menu-open') || root.contains(document.activeElement) && document.activeElement.matches(':focus-visible');
+        var open = panel || root.contains(document.activeElement) && document.activeElement.matches(':focus-visible');
         if (Math.abs(y - last) > 6) { root.classList.toggle('is-away', y > last && y > innerHeight * .7 && !open); last = y; }
       }
       function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(under); } }
@@ -127,7 +128,7 @@
         if (!bizBtn || open === bizOpen()) return;
         clearTimeout(openT); clearTimeout(closeT); clearTimeout(hideT);
         bizBtn.setAttribute('aria-expanded', String(open));
-        root.classList.toggle('biz-open', open);
+        root.classList.toggle('biz-open', open); under();
         if (open) {
           menu.hidden = false;
           requestAnimationFrame(function () { menu.classList.add('is-open'); });
@@ -174,7 +175,7 @@
         if (open === sheetOpen()) return;
         toggle.setAttribute('aria-expanded', String(open));
         GG.setText(label, open ? n.menuClose : n.menuOpen);
-        root.classList.toggle('menu-open', open);
+        root.classList.toggle('menu-open', open); under();
         document.documentElement.classList.toggle('lock-scroll', open);
         if (open) {
           sheet.hidden = false;

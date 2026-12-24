@@ -63,6 +63,7 @@
 .bg-list dd { color: var(--ink-2); }
 .bg-dl__links { display: flex; flex-wrap: wrap; gap: 0 1.1rem; }
 .bg-dl__links .link { padding-block: .1em; font-size: var(--fs-small); }
+@media (pointer: coarse) { .bg-dl__links .link { padding-block: .4em; } }
 .bg-donts { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(.8rem, 1.6vw, 1.6rem); margin-top: 1.4rem; }
 .bg-donts li { display: grid; gap: .7rem; align-content: start; line-height: 1.35; }
 .bg-dont__art { position: relative; display: grid; place-items: center; aspect-ratio: 1; background: var(--paper); overflow: hidden; }

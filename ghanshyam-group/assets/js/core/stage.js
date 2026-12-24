@@ -40,9 +40,9 @@
   /** Puts the horizon at a height of the screen (0 is the top edge, 1 the bottom). A phone
       looks down on the land, so without this its picture would be all salt and no sky.
       .2126 is half the lens, see camera.js. */
-  S.horizon = function (o, at) {
+  S.horizon = function (o, at, run) {
     var ray = function (y) { return Math.sin(Math.atan((1 - 2 * y - o.sy) * .2126) - o.el * Math.PI / 180); };
-    o.hz = ray(at); o.sky = (ray(0) - o.hz) / .64; if (o.hw === undefined) o.hw = .07; return o;   /* .64: as far up the sky as the top edge of a wide screen, where the logo stands */
+    o.hz = ray(at); o.sky = (ray(0) - o.hz) / (run || .64); if (o.hw === undefined) o.hw = .07; return o;   /* run: how far up the sky the top edge reaches. The logo stands there, so not to the darkest blue */
   };
 
   /* ---- States --------------------------------------------------------------------- */
@@ -148,7 +148,7 @@
       if (GG.reduced()) world.snap = true;
       haze.style.clipPath = 'inset(' + Math.max(0, lead.y0).toFixed(1) + 'px 0 ' + Math.max(0, H - lead.y1).toFixed(1) + 'px 0)';   /* the veil belongs to the land alone */
       if (w.live) w.live(world, y, dt);
-      if (intro) intro(world, dt, y);
+      if (intro) intro(world, dt, y, w.title);
     } else haze.style.opacity = 0;
     views.forEach(function (v) { if (v.w.frame) v.w.frame({ world: world, y: y, dt: dt, W: W, H: H, a: v.y0, b: v.y1, scene: world.extra[v.name], p: clamp((y - v.w.y) / Math.max(1, v.w.h - H), 0, 1) }); });
   }
@@ -160,7 +160,7 @@
     var t = 0, born = [0, 0, 0, 0, 0], quick = 1, seal = loader && loader.querySelector('.loader__seal'), d = seal ? seal.getBoundingClientRect().width : Math.min(W, H) * .46;
     var span = 5.36 * W / d, topShot = { az: 0, el: 88, x: 0, y: 0, z: 0, w: span, h: span * H / W, fov: 24, sx: 0, sy: 0, hz: -2, hw: .1, sky: .5 };
     S.opened = false; S.playing = true;
-    intro = function (w, dt, y) {
+    intro = function (w, dt, y, named) {   /* named: the name in the sky only shows over the first screen, also for a visitor who scrolls on early */
       if (y > H * .25) quick = 3.2;
       if (!w.paused || true) t += dt * quick;
       var k = w.want, p = clamp((t - .35) / 3.7, 0, 1), c = soft(p), name, i;
@@ -170,9 +170,9 @@
       k.shot.az = hero.az - (1 - c) * 0 + Math.sin(c * Math.PI) * -9;
       k.mood = ['dark', k.mood[0], smooth(.10, .86, p)];
       for (i = 0; i < 5; i++) { if (ready[i]) born[i] += dt * quick; var g = clamp((Math.min(t - .75 - [0, .16, .34, .26, .1][i], born[i]) ) / 2.7, 0, 1); k.grow[i] = Math.min(k.grow[i], g); }
-      k.nudge = c; k.title = smooth(1.9, 3.6, t) ; world.snap = t < .06;
+      k.nudge = c; k.title = named ? smooth(1.9, 3.6, t) : 0; world.snap = t < .06;
       if (t > 2.35 && !S.opened) open();
-      if (p >= 1 && k.grow.every(function (g) { return g >= 1; }) && k.title >= 1) { intro = null; k.nudge = 1; S.playing = false; }
+      if (p >= 1 && k.grow.every(function (g) { return g >= 1; }) && t >= 3.6) { intro = null; k.nudge = 1; S.playing = false; }
     };
   }
 
@@ -181,14 +181,14 @@
   function arrival(i) {
     var t = 0, quick = 1;
     S.opened = false; S.playing = true;
-    intro = function (w, dt, y) {
+    intro = function (w, dt, y, named) {
       if (y > H * .25) quick = 3.2;
       t += dt * quick;
       var k = w.want, p = clamp((t - .1) / 2.9, 0, 1), c = 1 - Math.pow(1 - p, 3), far = 1 - c, el = k.shot.el;
       k.shot.az += far * -38; k.shot.el = el + far * 24; k.shot.hz -= Math.sin(k.shot.el * RAD) - Math.sin(el * RAD); k.shot.w *= 1 + far * .45; k.shot.h *= 1 + far * .45;
-      k.mood = ['dark', k.mood[0], smooth(0, .72, p)]; k.grow[i] = Math.min(k.grow[i], smooth(.02, .9, p)); k.title = smooth(1.1, 2.7, t); k.nudge = c; w.snap = t < .06;
+      k.mood = ['dark', k.mood[0], smooth(0, .72, p)]; k.grow[i] = Math.min(k.grow[i], smooth(.02, .9, p)); k.title = named ? smooth(1.1, 2.7, t) : 0; k.nudge = c; w.snap = t < .06;
       if (t > 1.5 && !S.opened) open();
-      if (p >= 1 && k.title >= 1) { intro = null; k.nudge = 1; S.playing = false; }
+      if (p >= 1 && t >= 2.7) { intro = null; k.nudge = 1; S.playing = false; }
     };
   }
   /* from here on the page is open: the words appear, and films and pours may begin */

@@ -2,6 +2,7 @@
      node posters.mjs land      each company's slice on its own, on a clear background (menu, journey, quotes)
      node posters.mjs scenes    the views shown when 3D is not available (assets/img/world)
      node posters.mjs hours     one piece of ground at six hours of the day (brand page)
+     node posters.mjs previews  the picture a chat app shows under a link to each page (assets/img/og-*.jpg)
    Needs Google Chrome. Run it again after the 3D or the camera stops change. */
 import sharp from 'sharp';
 import { mkdirSync, statSync } from 'node:fs';
@@ -67,6 +68,27 @@ try {
         if (act === 'sieve') { await page.evaluate(() => document.querySelector('.hold').dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }))); await nap(5200); }
         const f = `${out}${name}${tail}.webp`; await sharp(await page.screenshot({ type: 'png' })).resize(width).webp({ quality: 74, effort: 6 }).toFile(f); console.log(f.split('/').pop(), kb(f));
       }
+    }
+  }
+
+  /* 1200 by 630: the home page's first screen without its small print, and for each company its
+     own logo and line beside its land, at its hour of the day */
+  if (what === 'previews') {
+    const only = process.argv[3] && process.argv[3].split(','), save = async (name) => { const f = `${SITE}assets/img/og-${name}.jpg`; await sharp(await page.screenshot({ type: 'png' })).jpeg({ quality: 84, mozjpeg: true }).toFile(f); console.log(f.split('/').pop(), kb(f)); };
+    await page.setViewport({ width: 1200, height: 630, deviceScaleFactor: 1 }); await page.goto(url(), { waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => document.documentElement.classList.contains('is-open'), { timeout: 60000, polling: 200 }); await nap(3600);
+    await page.addStyleTag({ content: `.hero__foot, .hero__foot *, .tags, .tags *, .nav__links, .nav__links *, .nav__cta, .nav__toggle, .fab { visibility: hidden !important; }
+      .is-poster .site-header, .is-poster main, .is-poster main * { visibility: hidden !important; transition: none !important; }
+      .poster { background: none !important; position: fixed; inset: 0; z-index: 99; display: none; flex-direction: column; justify-content: center; align-items: flex-start; gap: 34px; padding: 0 0 0 74px; color: var(--ink); }
+      .is-poster .poster { display: flex; } .poster.on-dark { color: #fff; } .poster .logo { --lw: 372px; } .poster p { width: 372px; font-size: 31px; font-weight: 640; font-stretch: 108%; letter-spacing: -.03em; line-height: 1.12; text-align: center; text-wrap: balance; }` });
+    if (!only || only.includes('image')) { await nap(600); await save('image'); }
+    for (const id of ['silica', 'kaolin', 'minerals', 'processors', 'farm']) {
+      if (only && !only.includes(id)) continue;
+      await page.evaluate((id) => {
+        document.documentElement.classList.add('is-poster'); let p = document.querySelector('.poster'); if (!p) { p = document.createElement('div'); document.body.append(p); }
+        const co = GG.company(id); p.className = 'poster' + (['minerals', 'processors'].includes(id) ? ' on-dark' : ''); p.replaceChildren(GG.logo({ label: GG.txt(co.logoLabel), layout: 'stacked', name: '' }), Object.assign(document.createElement('p'), { textContent: GG.txt(co.tagline) }));
+        const q = document.querySelector('.world--' + id); scrollTo({ top: q.getBoundingClientRect().top + scrollY + 60, behavior: 'instant' });
+      }, id); await nap(2600); await save(id);
     }
   }
 

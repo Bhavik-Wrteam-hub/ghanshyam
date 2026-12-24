@@ -25,7 +25,8 @@ table { border-collapse: collapse; }
 [hidden] { display: none !important; }
 ::selection { background: var(--gold-bright); color: var(--ink); }
 :focus-visible { outline: 3px solid var(--emerald); outline-offset: 4px; border-radius: 4px; }
-.on-dark :focus-visible, [data-tone="dark"] :focus-visible { outline-color: var(--gold-bright); }
+/* gold on every dark ground */
+:is(.on-dark, .is-dark, [data-tone="dark"], .why, .strength, .journey__win, .beyond, .night, .world--minerals, .world--processors) :focus-visible { outline-color: var(--gold-bright); }
 main:focus { outline: none; }
 /* 3D plates may lean out past the edge: the page itself never gets wider */
 main, .site-footer { overflow-x: clip; }
@@ -95,6 +96,11 @@ html.lock-scroll, html.lock-scroll body { overflow: hidden; }
   background: linear-gradient(currentColor, currentColor) 0 100% / 100% 2px no-repeat; transition: background-size var(--dur-2) var(--ease-out);
 }
 .link:hover, .btn-text:hover { background-size: 34% 2px; }
+/* on a touch screen a small link can be pressed a little beside its words */
+@media (pointer: coarse) {
+  .link, .btn-text, .faq__phone { position: relative; }
+  :is(.link, .btn-text, .faq__phone, .crumbs a)::before { content: ""; position: absolute; inset: -6px -5px; }
+}
 .icon { width: 24px; height: 24px; flex: none; }
 
 /* ---- The 3D world lies behind the page; a veil of haze keeps the words readable ------------ */

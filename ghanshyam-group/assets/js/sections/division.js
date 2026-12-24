@@ -43,7 +43,7 @@
     },
     kaolin: {
       mood: 'noon', ink: '#0a2730', foot: '#0c5560',
-      hero: { out: 7.0, side: 0, y: .7, turn: -7, el: 15, w: 21, h: 10.4, sy: -.08, up: .42 },
+      hero: { out: 7.0, side: 0, y: .7, turn: -7, el: 15, w: 21, h: 10.4, reach: 0.25, top: 3.68, low: 8.87 },
       over: [{ out: 7.0, side: 0, y: .7, turn: 8, el: 14, w: 15, h: 8.6 }, { out: 7.2, side: .7, y: .3, turn: 16, el: 17, w: 9.4, h: 5.4 }],
       tour: [
         { pin: [4.6, 2.0, 1.77], out: 5.2, side: 1.9, y: .85, turn: -12, el: 16, w: 7.2, h: 4.2, mood: 'morning' },
@@ -54,7 +54,7 @@
     },
     minerals: {
       mood: 'sunset', ink: '#fff4ea', foot: '#ffd9c4',
-      hero: { out: 6.9, side: 0, y: 1.2, turn: -7, el: 13, w: 21, h: 11.4, sy: -.235, up: .32 },
+      hero: { out: 6.9, side: 0, y: 1.2, turn: -7, el: 13, w: 21, h: 11.4, reach: 0.553, top: 9.18, low: 9.87 },
       over: [{ out: 7.0, side: .1, y: 1.8, turn: 8, el: 11, w: 15.4, h: 9.6 }, { out: 6.4, side: .3, y: 1.9, turn: 24, el: 11, w: 11.4, h: 7.2 }],
       tour: [
         { pin: [5.5, -.6, 2.08], out: 5.6, side: .1, y: 1.7, turn: -14, el: 9, w: 9.0, h: 5.6, mood: 'morning' },
@@ -65,7 +65,7 @@
     },
     processors: {
       mood: 'night', ink: '#eaf4f8', foot: '#5d9ab8',
-      hero: { out: 7.0, side: 0, y: 1.0, turn: -7, el: 13, w: 21, h: 11.0, sy: -.04, up: .45 },
+      hero: { out: 7.0, side: 0, y: 1.0, turn: -7, el: 13, w: 21, h: 11.0, reach: 0.276, top: 5.37, low: 9.36 },
       over: [{ out: 7.0, side: .1, y: 1.3, turn: 8, el: 13, w: 15, h: 9.0 }, { out: 6.8, side: .4, y: .9, turn: 22, el: 13, w: 11, h: 6.6 }],
       tour: [
         { pin: [5.65, -3.4, 1.14], out: 6.5, side: -2.8, y: .85, turn: -20, el: 14, w: 7.0, h: 4.2, mood: 'morning' },
@@ -76,7 +76,7 @@
     },
     farm: {
       mood: 'sunrise', ink: '#123a2e', foot: '#3f6b2e',
-      hero: { out: 7.0, side: 0, y: .8, turn: -7, el: 15, w: 21, h: 10.4, sy: .05, up: .47 },
+      hero: { out: 7.0, side: 0, y: .8, turn: -7, el: 15, w: 21, h: 10.4, reach: 0.285, top: 4.62, low: 9.09 },
       over: [{ out: 7.0, side: 0, y: .8, turn: 8, el: 14, w: 15, h: 8.6 }, { out: 6.8, side: -.4, y: .6, turn: 20, el: 14, w: 11, h: 6.4 }],
       tour: [
         { pin: [7.55, -2.9, .4], out: 7.1, side: -2.4, y: .55, turn: 10, el: 14, w: 7.0, h: 4.0, mood: 'sunrise' },
@@ -88,10 +88,31 @@
   };
   /* where the land sits in the picture: under the name, beside the words, above them on phones */
   var SEAT = {
-    hero: { sx: .02, sy: -.17, hz: -.10, hw: .12, sky: .2 }, heroTall: { w: 12.7, h: 9, sx: 0, sy: .27, el: 18 },
+    hero: { sx: .02, sy: -.17, hz: -.10, hw: .12, sky: .2 }, heroTall: { w: 12.7, h: 9, sx: 0, el: 18 },
     side: { sx: .34, sy: -.10, hw: .12, sky: .22 }, sideTall: { sx: 0, sy: .46 }, tourTall: { sx: 0, sy: .25 }
   };
   function shot(i, o, seat) { return S.near(i, { out: o.out, side: o.side, y: o.y, turn: o.turn, shot: Object.assign({ el: o.el, w: o.w, h: o.h, hz: -Math.sin(o.el * Math.PI / 180) + .13 }, seat) }); }
+  /* The first screen: the land keeps its place against the name, so a low laptop screen or a
+     small phone shows the same picture smaller and never hides more of the letters.
+     reach: how far the land stands into the name, in letter sizes. top and low: its highest
+     and lowest point, measured from where the camera looks. BROAD: its width. */
+  var BROAD = 12.03;
+  function room(hero) {
+    var box = function (q) { return hero.querySelector(q).getBoundingClientRect(); }, y0 = hero.getBoundingClientRect().top, W = innerWidth, facts = box('.dhero__facts');
+    return { name: box('.dhero__title').bottom - y0, em: parseFloat(getComputedStyle(hero.querySelector('.dhero__title')).fontSize), foot: box('.dhero__foot').top - y0, l: box('.dhero__text').right + 10, r: (facts.width ? facts.left : W) - 10 };
+  }
+  /* wide: between the words on the left and the facts on the right; .98: a little salt in front */
+  function across(i, o, hero) {
+    var m = room(hero), W = innerWidth, H = S.H, y = m.name - o.reach * m.em;
+    var w = Math.max(o.w, W * (o.top + o.low) / 2 / (H * .98 - y), W * BROAD / Math.max(200, m.r - m.l)), half = W * BROAD / w / 2, x = Math.max(m.l + half, Math.min(m.r - half, W * .51));
+    return shot(i, Object.assign({}, o, { w: w }), Object.assign({}, SEAT.hero, { sx: x / W * 2 - 1, sy: 1 - 2 * y / H - o.top * W / H / w }));
+  }
+  /* upright: between the name and the words. The camera stands a little higher here */
+  function upright(o, hero) {
+    var m = room(hero), W = innerWidth, H = S.H, y = m.name - o.reach * .65 * m.em, top = o.top + .35, low = o.low - .17;
+    var w = Math.max(SEAT.heroTall.w, W * (top + low) / 2 / Math.max(90, m.foot - 8 - y));
+    return S.horizon(Object.assign({}, SEAT.heroTall, { w: w, sy: 1 - 2 * y / H - top * W / H / w }), Math.max(.27, (m.name + m.em * .1) / H));
+  }
   function tall(o, wide, seat) { return S.horizon(Object.assign({ w: o.w * (wide || .84), h: o.h * .95, el: o.el }, seat || SEAT.sideTall), .2); }
   function hour(m) { return S.HOUR[m]; }
 
@@ -156,7 +177,7 @@
       function journey() { return after && document.documentElement.classList.contains('has-journey'); }
       /* after the sand pour: the heap of the 3D plant stands exactly where the poured heap stood, then the camera steps back */
       if (after) stops.push({ el: root, a: 0, v: 0, hold: .34, when: journey, state: { shot: GG.pourShot, mood: L.mood, tone: hr.tone, hazeCol: hr.hazeCol, birds: 0 } });
-      if (hero) stops.push({ el: hero, a: 0, v: 0, hold: .04, state: { shot: shot(i, L.hero, Object.assign({}, SEAT.hero, L.hero.sy == null ? null : { sy: L.hero.sy })), tall: S.horizon(Object.assign({}, SEAT.heroTall, L.hero.up == null ? null : { sy: L.hero.up }), .27), mood: L.mood, title: 1, tone: hr.tone, hazeCol: hr.hazeCol } });
+      if (hero) stops.push({ el: hero, a: 0, v: 0, hold: .04, state: { shot: function () { return across(i, L.hero, hero); }, tall: function () { return upright(L.hero, hero); }, mood: L.mood, title: 1, tone: hr.tone, hazeCol: hr.hazeCol } });
       L.over.forEach(function (o, k) {
         stops.push({ el: over, a: k, v: k ? 1 : (hero || after ? .1 : 0), hold: k ? 0 : .35, state: { shot: shot(i, o, SEAT.side), tall: tall(o, .8), mood: L.mood, haze: .9, hazeTall: .95, hazeCol: hr.hazeCol, tone: hr.tone } });
       });
@@ -348,7 +369,7 @@
       w = S.window(win, {
         scene: 'island', stops: stops, tone: function () { return S.toneOf(w); },
         live: function (world) {
-          var k = Math.round(w.at) - 1; if (GG.reduced()) k = Math.max(0, k);
+          var k = Math.round(w.at) - 1; if (GG.reduced() && !S.portrait()) k = Math.max(0, k);   /* on phones the title makes room for the first step, so it needs its own turn */
           if (k !== now) { now = k; steps.forEach(function (s, j) { s.classList.toggle('is-on', j === k); }); flags.forEach(function (f, j) { f.classList.toggle('is-on', j === k); }); root.classList.toggle('is-in', k >= 0); }
           root.classList.toggle('is-dark', S.toneOf(w) === 'dark');
           var tallNow = S.portrait(), off = flags[0] ? flags[0].parentNode.getBoundingClientRect().top : 0;
