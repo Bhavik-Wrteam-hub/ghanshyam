@@ -20,6 +20,8 @@ export const launch = ({ strict = false } = {}) => puppeteer.launch({
   args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--hide-scrollbars', '--no-first-run', '--no-default-browser-check', '--mute-audio', ...(strict ? [] : ['--allow-file-access-from-files'])],
 });
 export const nap = (ms) => new Promise((r) => setTimeout(r, ms));
+/* Chrome sometimes goes without saying so, and waiting for its goodbye would hang the script for good */
+export const shut = async (b) => { await Promise.race([b.close().catch(() => {}), nap(4000)]); setTimeout(() => process.exit(), 600).unref(); };
 
 if (process.argv[1] && process.argv[1].endsWith('shoot.mjs')) {
   const [url, out, size, ...steps] = process.argv.slice(2);
@@ -52,5 +54,5 @@ if (process.argv[1] && process.argv[1].endsWith('shoot.mjs')) {
         await nap(hold); await shot(s);
       }
     }
-  } finally { await browser.close(); }
+  } finally { await shut(browser); }
 }

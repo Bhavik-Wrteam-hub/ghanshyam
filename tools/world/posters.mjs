@@ -7,7 +7,7 @@
 import sharp from 'sharp';
 import { mkdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { launch, nap } from './shoot.mjs';
+import { launch, nap, shut } from './shoot.mjs';
 
 const SITE = fileURLToPath(new URL('../../ghanshyam-group/', import.meta.url)), what = process.argv[2] || 'land';
 const url = (q = '') => 'file://' + encodeURI(SITE) + 'index.html' + q, kb = (f) => Math.round(statSync(f).size / 1024) + ' KB';
@@ -106,4 +106,4 @@ try {
       const f = `${out}hour-${mood}.webp`; await sharp(await page.screenshot({ type: 'png' })).webp({ quality: 78, effort: 6 }).toFile(f); console.log(f.split('/').pop(), kb(f));
     }
   }
-} finally { await browser.close(); }
+} finally { await shut(browser); }

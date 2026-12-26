@@ -76,7 +76,7 @@ Start the preview server from the project folder with `python3 tools/serve.py`. 
 npm run check -- web 1440x900x1
 ```
 
-It scrolls through every page the way a visitor does and lists errors, dead links, words that never appeared, missing names and pages wider than the screen. Other modes are `file` (opened by a double-click), `calm` (reduced motion), `flat` (no 3D) and `review`. Use `390x844x3` for a phone.
+It scrolls through every page the way a visitor does and lists errors, dead links, words that never appeared, links that something covers, missing names and pages wider than the screen. Other modes are `file` (opened by a double-click), `calm` (reduced motion), `flat` (no 3D) and `review`. For a phone, use the height that can really be seen between the browser's bars, not the whole screen: `390x664x2` for an iPhone, `360x668x2` for a common Android phone, `375x553x2` for an iPhone SE.
 
 To photograph one place on one page:
 
