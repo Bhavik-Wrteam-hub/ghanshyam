@@ -248,9 +248,10 @@
       var c = company(), pts = c && c.overview && GG.deep(c.overview.points); if (!c || !(pts && pts.length || c.film)) return false;
       root.appendChild(h('div', { class: 'dabout__in' },
         c.film ? h('figure', { class: 'dabout__film', role: 'img', 'aria-label': GG.txt(c.film.alt) }, GG.loop(GG.deep(c.film))) : null,
-        pts && pts.length ? h('ul', { class: 'dabout__points', role: 'list', sample: c.overview.points }, pts.map(function (p) {
-          return h('li', null, h('h3', { class: 'h3', text: p.title }), h('p', { text: p.text }));
-        })) : null));
+        pts && pts.length ? h('div', { class: 'dabout__text' }, facts(c, C.division, 'dabout__facts'),   /* only seen where the first screen has no room for them */
+          h('ul', { class: 'dabout__points', role: 'list', sample: c.overview.points }, pts.map(function (p) {
+            return h('li', null, h('h3', { class: 'h3', text: p.title }), h('p', { text: p.text }));
+          }))) : null));
     },
     init: function (root) { GG.playLoops(root); }
   };

@@ -51,8 +51,8 @@
 .dov__title { font-size: clamp(2.1rem, min(4vw, 7.6svh), 4.3rem); }
 .dov__body { display: grid; gap: .9rem; font-size: clamp(1.05rem, 1.24vw, 1.22rem); line-height: 1.5; font-weight: 470; max-width: 31rem; text-wrap: pretty; }
 .dov__facts { display: flex; flex-wrap: wrap; gap: .6rem 2.4rem; padding-top: 1rem; border-top: 2px solid currentColor; }
-.dov__facts dt { font-size: var(--fs-small); font-weight: 480; opacity: .85; }
-.dov__facts dd { font-size: clamp(1.15rem, 1.5vw, 1.5rem); font-weight: 660; letter-spacing: -0.02em; line-height: 1.25; }
+:is(.dov__facts, .dabout__facts) dt { font-size: var(--fs-small); font-weight: 480; opacity: .85; }
+:is(.dov__facts, .dabout__facts) dd { font-size: clamp(1.15rem, 1.5vw, 1.5rem); font-weight: 660; letter-spacing: -0.02em; line-height: 1.25; }
 
 /* ---- The page's own bar ------------------------------------------------------------------------- */
 .dlocal { position: fixed; inset: 0 0 auto; z-index: 40; background: var(--salt); color: var(--ink); box-shadow: 0 1px 0 var(--line), 0 10px 30px rgba(6, 26, 36, .10); transform: translateY(-110%); visibility: hidden; transition: transform .45s var(--ease-out), visibility 0s .45s; }
@@ -73,14 +73,16 @@
 .dabout__in { display: grid; grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr); align-items: stretch; }
 .dabout__film { position: relative; overflow: hidden; min-height: min(84svh, 760px); background: #B9AE98; }
 .dabout__film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.dabout__points { display: flex; flex-direction: column; justify-content: center; padding: clamp(3rem, 7vw, 7rem) max(var(--gutter), calc((100vw - var(--wide)) / 2)) clamp(3rem, 7vw, 7rem) clamp(28px, 4.6vw, 84px); }
+.dabout__text { display: flex; flex-direction: column; justify-content: center; padding: clamp(3rem, 7vw, 7rem) max(var(--gutter), calc((100vw - var(--wide)) / 2)) clamp(3rem, 7vw, 7rem) clamp(28px, 4.6vw, 84px); }
 .dabout__points li { padding-block: clamp(1.3rem, 2.5vw, 2.3rem); }
 .dabout__points li + li { border-top: 2px solid var(--ink); }
+.dabout__facts { display: none; }
+@media (max-aspect-ratio: 82/100), (max-height: 559px) { .dabout__facts { display: flex; flex-wrap: wrap; gap: .6rem 2.4rem; padding-bottom: 1.2rem; border-bottom: 2px solid var(--ink); } }
 .dabout__points p { padding-top: .45rem; max-width: 24rem; color: var(--ink-2); }
 @media (max-width: 900px) {
   .dabout__in { grid-template-columns: minmax(0, 1fr); }
   .dabout__film { min-height: 0; aspect-ratio: 4 / 3.1; }
-  .dabout__points { padding: 1.4rem var(--gutter) 2.4rem; }
+  .dabout__text { padding: 1.6rem var(--gutter) 2.4rem; }
 }
 
 /* ---- Products: one picture on each side of a turning block ------------------------------------------ */
