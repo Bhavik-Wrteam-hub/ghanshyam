@@ -25,6 +25,9 @@ table { border-collapse: collapse; }
 [hidden] { display: none !important; }
 ::selection { background: var(--gold-bright); color: var(--ink); }
 :focus-visible { outline: 3px solid var(--emerald); outline-offset: 4px; border-radius: 4px; }
+/* words the page has carried off (S.words in stage.js): nothing to tap, still there for the keyboard */
+.words.is-gone, .words.is-gone * { pointer-events: none !important; }
+.words:has(:focus-visible) { opacity: 1 !important; }
 /* gold on every dark ground */
 :is(.on-dark, .is-dark, [data-tone="dark"], .why, .strength, .journey__win, .beyond, .night, .world--minerals, .world--processors) :focus-visible { outline-color: var(--gold-bright); }
 main:focus { outline: none; }

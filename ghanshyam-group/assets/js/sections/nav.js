@@ -96,20 +96,21 @@
     init: function (root, C) {
       var n = C.nav;
       /* The bar takes its colours from what lies under it: the 3D world at its hour of
-         the day, a light section or a dark one. It steps aside while reading down and
-         comes back with the first move up. */
+         the day, a light section or a dark one. It steps aside as soon as the page moves
+         down, so nothing that rises runs into the logo, and comes back with the first
+         move up. */
       var last = window.scrollY, ticking = false, areas = Array.prototype.slice.call(document.querySelectorAll('main > *, .site-footer'));
       function under() {
         ticking = false;
         var y = window.scrollY, line = 40, el = null;
         areas.forEach(function (a) { var b = a.getBoundingClientRect(); if (b.top <= line && b.bottom > line) el = a; });
         var win = el && GG.stage && GG.stage.windows.filter(function (w) { if (w.el === el) return true; if (!el.contains(w.el)) return false; var b = w.el.getBoundingClientRect(); return b.top <= line && b.bottom > line; })[0];
-        var dark = win && win.tone && document.documentElement.classList.contains('no-3d') === false ? win.tone() === 'dark' : !!(el && el.classList.contains('on-dark'));
+        var dark = win && win.tone && document.documentElement.classList.contains('no-3d') === false ? win.tone() === 'dark' : !!(el && el.matches('.on-dark, .is-dark'));
         var panel = root.classList.contains('biz-open') || root.classList.contains('menu-open');
         root.classList.toggle('on-dark', dark && !panel);   /* the open menu is light, whatever lies under it */
         root.classList.toggle('is-solid', !!el && (!win || !!win.solid) && !el.hasAttribute('data-clear'));   /* data-clear: a picture that fills the screen */
         var open = panel || root.contains(document.activeElement) && document.activeElement.matches(':focus-visible');
-        if (Math.abs(y - last) > 6) { root.classList.toggle('is-away', y > last && y > innerHeight * .7 && !open); last = y; }
+        if (Math.abs(y - last) > 6) { root.classList.toggle('is-away', y > last && y > 20 && !open); last = y; }
       }
       function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(under); } }
       addEventListener('scroll', onScroll, { passive: true });

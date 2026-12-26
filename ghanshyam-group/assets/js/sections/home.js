@@ -87,14 +87,15 @@
       var belt = root.querySelector('.belt'), groups = all(root, '.belt__group'), picks = all(root, '.pick'), arrows = all(root, '.arrow'), row = root.querySelector('.belt__row');
       function smoothly() { return GG.reduced() ? 'auto' : 'smooth'; }
       function start(i) { return groups[i].offsetLeft - parseFloat(getComputedStyle(row).paddingLeft); }
-      picks.forEach(function (b, i) { b.addEventListener('click', function () { belt.scrollTo({ left: start(i), behavior: smoothly() }); }); });
+      function centre(b) { var ul = b.closest('.picks'); if (ul.scrollWidth > ul.clientWidth) ul.scrollTo({ left: b.offsetLeft - ul.clientWidth / 2 + b.offsetWidth / 2, behavior: smoothly() }); }
+      picks.forEach(function (b, i) { b.addEventListener('click', function () { belt.scrollTo({ left: start(i), behavior: smoothly() }); }); b.addEventListener('focus', function () { centre(b); }); });
       arrows.forEach(function (b) { b.addEventListener('click', function () { belt.scrollBy({ left: Number(b.getAttribute('data-dir')) * Math.min(belt.clientWidth * 0.72, 1100), behavior: smoothly() }); }); });
       var tick = false;
       function mark() {
         tick = false; var x = belt.scrollLeft, end = belt.scrollWidth - belt.clientWidth, cur = 0;
         groups.forEach(function (g, i) { if (g.offsetLeft - belt.clientWidth * 0.4 <= x) cur = i; });
         if (x >= end - 4 && end > 0) cur = groups.length - 1;
-        picks.forEach(function (b, i) { if (i === cur) { if (!b.hasAttribute('aria-current')) { b.setAttribute('aria-current', 'true'); var ul = b.closest('.picks'); if (ul.scrollWidth > ul.clientWidth) ul.scrollTo({ left: b.offsetLeft - ul.clientWidth / 2 + b.offsetWidth / 2, behavior: smoothly() }); } } else b.removeAttribute('aria-current'); });
+        picks.forEach(function (b, i) { if (i === cur) { if (!b.hasAttribute('aria-current')) { b.setAttribute('aria-current', 'true'); centre(b); } } else b.removeAttribute('aria-current'); });
         arrows[0].disabled = x < 4; arrows[1].disabled = x > end - 4;
       }
       belt.addEventListener('scroll', function () { if (!tick) { tick = true; requestAnimationFrame(mark); } }, { passive: true });
@@ -184,6 +185,7 @@
           shot: { az: 18 + i * 24, el: 33, w: 32, h: 19, y: .2, sx: .36, sy: -.04, hz: -.44, hw: .14, sky: .3 }, tall: { w: 23, h: 15, sx: 0, sy: .46, el: 34, hz: -.42 },
           mood: 'night', slide: by.map(function (b) { return b ? 1.5 : 0; }), lift: by.map(function (b) { return b ? .55 : 0; }), hot: by, dim: by.map(function (b) { return b ? 0 : .72; }), tone: 'dark' } };
       });
+      S.words({ el: root.querySelector('.strength__pin > .container'), pin: root.querySelector('.strength__pin'), box: win });
       S.window(win, { scene: 'island', stops: line, tone: function () { return 'dark'; }, live: function (world) {
         var i = Math.max(0, Math.min(steps.length - 1, Math.round(this.at || 0)));
         world.want.lamps = null; if (this.cur !== i) { this.cur = i; steps.forEach(function (s, k) { s.classList.toggle('is-on', k === i); }); }

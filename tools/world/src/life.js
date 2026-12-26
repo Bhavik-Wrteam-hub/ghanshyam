@@ -98,9 +98,29 @@ export function makeLife(island, parts, small) {
     const m = new InstancedMesh(geo, baked(geo, L, bd, fly ? ['LIVE', 'FLY'] : ['LIVE'], null, { double: fly }), list.length); m.frustumCulled = false; m.userData.list = list; birds.add(m); return m;
   }
   const spots = (cx, cz, n, w) => Array.from({ length: n }, () => ({ x: cx + (R() + R() - 1) * w, z: cz + (R() + R() - 1) * w * .7, r: R() * TAU, s: 1.75 + R() * .5, p: R() }));
-  const groups = [[12.6, 9.2, 9, 2.2], [-15.2, 6.4, 7, 2.0], [16.8, -2.4, 6, 2.0], [-13.4, -9.6, 7, 2.2]].flatMap(a => spots(...a));
+  const groups = [[12.6, 9.2, 9, 2.2], [-15.2, 6.4, 7, 2.0], [16.8, -2.4, 6, 2.0], [-13.4, -9.6, 7, 2.2]].flatMap((a, g) => spots(...a).map(b => ({ ...b, g })));
   const up = flock(T.bird_up, groups.filter((_, i) => i % 5 !== 1 && i % 5 !== 3)), low = flock(T.bird_low, groups.filter((_, i) => i % 5 === 1 || i % 5 === 3));
-  [up, low].forEach(m => { m.userData.list.forEach((b, i) => { o.position.set(b.x, SALT, b.z); o.rotation.set(0, b.r, 0); o.scale.setScalar(b.s); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.instanceMatrix.needsUpdate = true; });
+  const stand = (m, b, i) => { o.position.set(b.x, SALT, b.z); o.rotation.set(0, b.r, 0); o.scale.setScalar(b.s * Math.max(b.k, 1e-4)); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.instanceMatrix.needsUpdate = true; };
+  [up, low].forEach(m => { m.userData.list.forEach((b, i) => { b.k = 1; stand(m, b, i); }); m.geometry.computeBoundingBox(); const g = m.geometry.boundingBox; m.userData.tall = g.max.y; m.userData.wide = Math.max(g.max.x, -g.min.x, g.max.z, -g.min.z); });
+  /* No bird stands behind words, or looks in over the bottom edge while there are words to
+     read. One that would is taken off the flats, and comes back only while it is out of the
+     picture, so nobody sees it appear. When a third of what is seen of a group has to go, all
+     of it goes: one bird left behind looks lost. words: boxes in CSS pixels. */
+  const foot = {}, top = {}, side = {}, all = [up, low].flatMap(m => m.userData.list.map((b, i) => ({ m, b, i })));
+  function clear(words, spot, W, H, k) {
+    const hits = [0, 0, 0, 0], shown = [0, 0, 0, 0];
+    for (const { m, b } of all) {
+      const q = m.userData.wide * b.s; spot([b.x, SALT, b.z], foot); spot([b.x, SALT + m.userData.tall * b.s, b.z], top);
+      let w = Math.abs(spot([b.x + q, SALT, b.z], side).x - foot.x); w = Math.max(w, Math.abs(spot([b.x, SALT, b.z + q], side).x - foot.x));
+      const l = foot.x - w, r = foot.x + w; b.seen = foot.front && r > 0 && l < W && foot.y > 0 && top.y < H;
+      b.hit = b.seen && words.length > 0 && (foot.y > H || words.some(t => t.l < r && t.r > l && t.t < foot.y && t.b > top.y)); if (b.seen) shown[b.g]++; if (b.hit) hits[b.g]++;
+    }
+    for (const { m, b, i } of all) {
+      if (!b.seen) b.gone = false; else if (b.hit || hits[b.g] && hits[b.g] * 3 >= shown[b.g]) b.gone = true;
+      const to = b.gone ? 0 : 1; if (b.k === to) continue;
+      b.k = Math.abs(to - b.k) < .02 ? to : lerp(b.k, to, k); stand(m, b, i);
+    }
+  }
   const nf = small ? 9 : 15, sky = flock(T.bird_fly, Array.from({ length: nf }, (_, i) => { const k = Math.ceil(i / 2), side = i % 2 ? 1 : -1; return { back: k * 1.25 + R() * .3, side: side * k * .95 + (R() - .5) * .3, h: (R() - .5) * .35, p: R() }; }), true);
   /* they cross the far side of the flats, seen from the opening view; when the camera
      goes round to the other side they are gone */
@@ -115,7 +135,7 @@ export function makeLife(island, parts, small) {
 
   const by = n => island.slices.find(s => s.name === n);
   return {
-    birds, things,
+    birds, things, clear,
     flock(az) { show = smooth(.50, .80, Math.cos(az * Math.PI / 180)); },
     /** Call once a slice's own files are in. */
     wake(name) {

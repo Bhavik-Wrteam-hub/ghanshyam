@@ -30,7 +30,7 @@
   var LAND = GG.LAND = {
     silica: {
       mood: 'morning',
-      over: [{ out: 7.2, side: .1, y: .4, turn: 6, el: 20, w: 15.4, h: 8.6 }, { out: 6.6, side: .4, y: .5, turn: -14, el: 17, w: 13.4, h: 7.6 }],
+      over: [{ out: 7.2, side: .1, y: .4, turn: 6, el: 20, w: 15.4, h: 8.6, tip: 2.2 }, { out: 6.6, side: .4, y: .5, turn: -14, el: 17, w: 13.4, h: 7.6, tip: 1.7 }],
       tour: [
         { pin: [4.05, 2.35, .31], out: 6.0, side: 1.7, y: .7, turn: -6, el: 17, w: 7.0, h: 4.0, mood: 'sunrise' },
         { pin: [4.35, -2.6, 1.02], out: 5.0, side: -1.7, y: .7, turn: -14, el: 18, w: 5.6, h: 3.4, mood: 'morning' },
@@ -44,7 +44,7 @@
     kaolin: {
       mood: 'noon', ink: '#0a2730', foot: '#0c5560',
       hero: { out: 7.0, side: 0, y: .7, turn: -7, el: 15, w: 21, h: 10.4, reach: 0.25, top: 3.68, low: 8.87 },
-      over: [{ out: 7.0, side: 0, y: .7, turn: 8, el: 14, w: 15, h: 8.6 }, { out: 7.2, side: .7, y: .3, turn: 16, el: 17, w: 9.4, h: 5.4 }],
+      over: [{ out: 7.0, side: 0, y: .7, turn: 8, el: 14, w: 15, h: 8.6, tip: 1.7 }, { out: 7.2, side: .7, y: .3, turn: 16, el: 17, w: 9.4, h: 5.4, tip: 1.9 }],
       tour: [
         { pin: [4.6, 2.0, 1.77], out: 5.2, side: 1.9, y: .85, turn: -12, el: 16, w: 7.2, h: 4.2, mood: 'morning' },
         { pin: [7.6, -2.4, .14], out: 7.0, side: -2.0, y: .1, turn: 14, el: 23, w: 7.0, h: 4.0, mood: 'noon' },
@@ -55,7 +55,7 @@
     minerals: {
       mood: 'sunset', ink: '#fff4ea', foot: '#ffd9c4',
       hero: { out: 6.9, side: 0, y: 1.2, turn: -7, el: 13, w: 21, h: 11.4, reach: 0.553, top: 9.18, low: 9.87 },
-      over: [{ out: 7.0, side: .1, y: 1.8, turn: 8, el: 11, w: 15.4, h: 9.6 }, { out: 6.4, side: .3, y: 1.9, turn: 24, el: 11, w: 11.4, h: 7.2 }],
+      over: [{ out: 7.0, side: .1, y: 1.8, turn: 8, el: 11, w: 15.4, h: 9.6, tip: 4.1 }, { out: 6.4, side: .3, y: 1.9, turn: 24, el: 11, w: 11.4, h: 7.2, tip: 3.9 }],
       tour: [
         { pin: [5.5, -.6, 2.08], out: 5.6, side: .1, y: 1.7, turn: -14, el: 9, w: 9.0, h: 5.6, mood: 'morning' },
         { pin: [9.0, -.55, .4], out: 8.4, side: -.5, y: .35, turn: 8, el: 17, w: 5.8, h: 3.3, mood: 'noon' },
@@ -66,7 +66,7 @@
     processors: {
       mood: 'night', ink: '#eaf4f8', foot: '#5d9ab8',
       hero: { out: 7.0, side: 0, y: 1.0, turn: -7, el: 13, w: 21, h: 11.0, reach: 0.276, top: 5.37, low: 9.36 },
-      over: [{ out: 7.0, side: .1, y: 1.3, turn: 8, el: 13, w: 15, h: 9.0 }, { out: 6.8, side: .4, y: .9, turn: 22, el: 13, w: 11, h: 6.6 }],
+      over: [{ out: 7.0, side: .1, y: 1.3, turn: 8, el: 13, w: 15, h: 9.0, tip: 2.6 }, { out: 6.8, side: .4, y: .9, turn: 22, el: 13, w: 11, h: 6.6, tip: 2.9 }],
       tour: [
         { pin: [5.65, -3.4, 1.14], out: 6.5, side: -2.8, y: .85, turn: -20, el: 14, w: 7.0, h: 4.2, mood: 'morning' },
         { pin: [7.75, 1.35, 1.35], out: 7.6, side: -.1, y: .65, turn: 6, el: 14, w: 7.0, h: 4.0, mood: 'noon' },
@@ -77,7 +77,7 @@
     farm: {
       mood: 'sunrise', ink: '#123a2e', foot: '#3f6b2e',
       hero: { out: 7.0, side: 0, y: .8, turn: -7, el: 15, w: 21, h: 10.4, reach: 0.285, top: 4.62, low: 9.09 },
-      over: [{ out: 7.0, side: 0, y: .8, turn: 8, el: 14, w: 15, h: 8.6 }, { out: 6.8, side: -.4, y: .6, turn: 20, el: 14, w: 11, h: 6.4 }],
+      over: [{ out: 7.0, side: 0, y: .8, turn: 8, el: 14, w: 15, h: 8.6, tip: 2.5 }, { out: 6.8, side: -.4, y: .6, turn: 20, el: 14, w: 11, h: 6.4, tip: 2.4 }],
       tour: [
         { pin: [7.55, -2.9, .4], out: 7.1, side: -2.4, y: .55, turn: 10, el: 14, w: 7.0, h: 4.0, mood: 'sunrise' },
         { pin: [7.75, 2.75, .08], out: 6.9, side: 2.4, y: .25, turn: -12, el: 21, w: 7.0, h: 4.0, mood: 'noon' },
@@ -179,9 +179,11 @@
       if (after) stops.push({ el: root, a: 0, v: 0, hold: .34, when: journey, state: { shot: GG.pourShot, mood: L.mood, tone: hr.tone, hazeCol: hr.hazeCol, birds: 0 } });
       if (hero) stops.push({ el: hero, a: 0, v: 0, hold: .04, state: { shot: function () { return across(i, L.hero, hero); }, tall: function () { return upright(L.hero, hero); }, mood: L.mood, title: 1, tone: hr.tone, hazeCol: hr.hazeCol } });
       L.over.forEach(function (o, k) {
-        stops.push({ el: over, a: k, v: k ? 1 : (hero || after ? .1 : 0), hold: k ? 0 : .35, state: { shot: shot(i, o, SEAT.side), tall: tall(o, .8), mood: L.mood, haze: .9, hazeTall: .95, hazeCol: hr.hazeCol, tone: hr.tone } });
+        stops.push({ el: over, a: k, v: k ? 1 : (hero || after ? .1 : 0), hold: k ? 0 : .35, state: { shot: shot(i, o, SEAT.side), tall: function () { return S.above(text, text.parentNode, { out: o.out, y: o.y, el: o.el, w: o.w * .8, tip: o.tip, sink: k ? .8 : 1 }); }, mood: L.mood, haze: .9, hazeTall: .95, hazeCol: hr.hazeCol, tone: hr.tone } });
       });
       if (hr.tone === 'dark') root.classList.add('is-dark');
+      if (hero) S.words({ el: pin, pin: pin, box: hero, first: root.querySelector('.dhero__foot') });   /* the words and the shade behind them */
+      if (text) S.words({ el: text.parentNode, pin: text.parentNode, box: over, first: text });
       win = S.window(root, {
         scene: 'island', title: true, stops: stops, tone: function () { return S.toneOf(win); },
         hidden: function (y) { return journey() && y < win.y; },   /* the pour still covers it */
@@ -366,6 +368,7 @@
         var hr = hour(t.mood), a = S.place(i, t.pin[0], t.pin[1], t.pin[2]); pins.push([a.x, a.y, a.z]);
         stops.push({ el: marks[k], a: 0, v: .5, hold: .30, state: { shot: shot(i, t, SEAT.side), tall: tall(t, .74, SEAT.tourTall), mood: t.mood, haze: .86, hazeTo: 56, hazeTall: .95, hazeCol: hr.hazeCol, tone: hr.tone, birds: t.w > 10 } });
       });
+      S.words({ el: root.querySelector('.tour__in'), pin: root.querySelector('.tour__pin'), box: win });
       w = S.window(win, {
         scene: 'island', stops: stops, tone: function () { return S.toneOf(w); },
         live: function (world) {

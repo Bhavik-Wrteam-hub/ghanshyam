@@ -64,6 +64,9 @@
       });
       S.window(root, { scene: 'island', title: true, stops: stops(root), live: live, tone: tone, flat: function () { flat = true; seat(); } });
       S.tops.push(headline);
+      S.words({ el: root.querySelector('.hero__foot'), pin: parts.pin, box: parts.hero });
+      S.words({ el: root.querySelector('.worlds__intro .section-head'), pin: root.querySelector('.worlds__pin'), box: root.querySelector('.worlds__intro'), from: [.26, .4] });
+      root.querySelectorAll('.world').forEach(function (w) { S.words({ el: w.querySelector('.world__text'), pin: w.querySelector('.world__pin'), box: w, from: [.56, .74] }); });
       /* the names stand on the land where there is room for flags; on an upright screen they
          stand under it, and on a low or narrow one, or without 3D, beside it, above the words */
       var tags = root.querySelector('.tags'), foot = root.querySelector('.hero__foot'), text = foot.querySelector('.hero__text');
@@ -151,15 +154,15 @@
       { el: q('.worlds__intro'), a: 0, v: 0, hold: .35, state: flower }
     ];
     var looks = [
-      { mood: 'morning', haze: .9, hazeCol: [240, 243, 243], tone: 'light', s: { out: 7.6, side: .2, y: .55, turn: 5, shot: { el: 13, w: 16.2, h: 9.4, sx: .33, sy: -.10, hz: -.09, hw: .12, sky: .22 } } },
-      { mood: 'noon', haze: .9, hazeCol: [230, 246, 245], tone: 'light', s: { out: 7.8, side: .1, y: .75, turn: -4, shot: { el: 13, w: 16.4, h: 9.6, sx: .33, sy: -.10, hz: -.09, hw: .12, sky: .22 } } },
-      { mood: 'sunset', haze: .86, hazeCol: [74, 38, 92], tone: 'dark', s: { out: 7.2, side: .3, y: 1.9, turn: 4, shot: { el: 10, w: 17, h: 10.6, sx: .33, sy: -.06, hz: -.06, hw: .12, sky: .22 } } },
-      { mood: 'night', haze: .9, hazeCol: [7, 27, 40], tone: 'dark', s: { out: 7.4, side: .2, y: 1.4, turn: -5, shot: { el: 13, w: 16.8, h: 10.2, sx: .33, sy: -.08, hz: -.10, hw: .12, sky: .2 } } },
-      { mood: 'sunrise', haze: .9, hazeCol: [253, 243, 220], tone: 'light', s: { out: 7.6, side: 0, y: .9, turn: 5, shot: { el: 13, w: 16.4, h: 9.6, sx: .33, sy: -.10, hz: -.09, hw: .12, sky: .22 } } }
+      { mood: 'morning', haze: .9, hazeCol: [240, 243, 243], tone: 'light', tip: 5.9, s: { out: 7.6, side: .2, y: .55, turn: 5, shot: { el: 13, w: 16.2, h: 9.4, sx: .33, sy: -.10, hz: -.09, hw: .12, sky: .22 } } },
+      { mood: 'noon', haze: .9, hazeCol: [230, 246, 245], tone: 'light', tip: 5.6, s: { out: 7.8, side: .1, y: .75, turn: -4, shot: { el: 13, w: 16.4, h: 9.6, sx: .33, sy: -.10, hz: -.09, hw: .12, sky: .22 } } },
+      { mood: 'sunset', haze: .86, hazeCol: [74, 38, 92], tone: 'dark', tip: 4.1, s: { out: 7.2, side: .3, y: 1.9, turn: 4, shot: { el: 10, w: 17, h: 10.6, sx: .33, sy: -.06, hz: -.06, hw: .12, sky: .22 } } },
+      { mood: 'night', haze: .9, hazeCol: [7, 27, 40], tone: 'dark', tip: 4.4, s: { out: 7.4, side: .2, y: 1.4, turn: -5, shot: { el: 13, w: 16.8, h: 10.2, sx: .33, sy: -.08, hz: -.10, hw: .12, sky: .2 } } },
+      { mood: 'sunrise', haze: .9, hazeCol: [253, 243, 220], tone: 'light', tip: 5.2, s: { out: 7.6, side: 0, y: .9, turn: 5, shot: { el: 13, w: 16.4, h: 9.6, sx: .33, sy: -.10, hz: -.09, hw: .12, sky: .22 } } }
     ];
     looks.forEach(function (l, i) {
-      var shot = S.near(i, l.s), tall = S.horizon({ w: 12.8, h: 9, sx: 0, sy: .50, el: 17 }, .19);
-      list.push({ el: q('#world-' + S.ORDER[i]), a: 0, v: .12, hold: .62, state: { shot: shot, tall: tall, mood: l.mood, slide: S.slot(i, 2.1), haze: l.haze, hazeTall: .94, hazeCol: l.hazeCol, tone: l.tone } });
+      var shot = S.near(i, l.s), w = q('#world-' + S.ORDER[i]), tall = function () { return S.above(w.querySelector('.world__text'), w.querySelector('.world__pin'), { out: l.s.out, y: l.s.y, el: 17, w: 12.8, slide: 2.1, tip: l.tip }); };
+      list.push({ el: w, a: 0, v: .12, hold: function () { return S.portrait() ? .76 : .62; }, state: { shot: shot, tall: tall, mood: l.mood, slide: S.slot(i, 2.1), haze: l.haze, hazeTall: .94, hazeCol: l.hazeCol, tone: l.tone } });
     });
     return list;
   }

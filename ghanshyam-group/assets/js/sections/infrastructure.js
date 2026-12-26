@@ -70,7 +70,12 @@
         r.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') spots[k].classList.add('is-hot'); });
         r.addEventListener('pointerleave', function () { spots[k].classList.remove('is-hot'); });
       });
-      spots.forEach(function (s, k) { s.addEventListener('click', function () { pick(at === k ? -1 : k); }); });
+      /* on a phone some markers stand closer together than a finger is wide: a tap means the nearest one */
+      function nearest(e, k) {
+        var best = 1e9; spots.forEach(function (s, j) { if (s.classList.contains('is-out')) return; var r = s.getBoundingClientRect(), d = Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2); if (d < best) { best = d; k = j; } });
+        return k;
+      }
+      spots.forEach(function (s, k) { s.addEventListener('click', function (e) { var n = nearest(e, k); pick(at === n ? -1 : n); }); });
       root.querySelector('.places__all').addEventListener('click', function () { var b = rows[Math.max(0, at)].firstChild; pick(-1); b.focus({ preventScroll: true }); });
       pinned.addEventListener('keydown', function (e) { if (e.key === 'Escape' && at >= 0) { var b = rows[at].firstChild; pick(-1); b.focus({ preventScroll: true }); } });
 

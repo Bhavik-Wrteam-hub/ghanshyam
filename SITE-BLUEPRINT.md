@@ -154,6 +154,8 @@ Phones get the same world, framed for an upright screen, not a squeezed desktop:
 - the five companies are a row of buttons under the island, one tap each;
 - phones download lighter models (3.4 MB for the whole island, compressed) and never download the films;
 - the walk round the island gives each company its own full screen, with the words below the land;
+- words fade before the page carries them onto the land, and no bird stands behind words;
+- on a low phone the short lists wait on the company's own page, so the land keeps its room;
 - products are rows you swipe, and the journey opens with the founding years;
 - buttons and links can be pressed over at least 44 px. Only the step names under group strength and the country names are smaller, and nothing depends on them;
-- the two round buttons keep clear of the words on every first screen.
+- the two round buttons keep clear of the words on every first screen, except on the very smallest phones, where the page scrolls under them.

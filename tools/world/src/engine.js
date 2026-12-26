@@ -68,7 +68,7 @@ export function create(canvas, opts = {}) {
     const pl = island.plaza; pl.g.visible = !!pl.ready && !focusOnly; pl.d.uGrow.value = 1; pl.d.uDim.value = Math.min(...cur.dim); pl.g.position.y = want.plazaY || 0; salt.u.uRise.value = pl.g.visible ? 1 : 0;
     const nd = want.nudge, dist = camera.userData.apply(cur.shot, W / H, { az: cur.spin - ptr.sx * 3.2 * nd, el: ptr.sy * 1.5 * nd });
     U.uHz.value.set(cur.shot.hz, cur.shot.hw, cur.shot.sky); U.uHaze.value.x += dist; U.uHaze.value.y += dist;
-    if (life) { life.birds.visible = want.birds !== false; life.flock(cur.shot.az + cur.spin); life.step(world.time, dt); }
+    if (life) { life.birds.visible = want.birds !== false; life.flock(cur.shot.az + cur.spin); life.step(world.time, dt); life.clear(want.words || [], world.spot, W, H, snap ? 1 : 1 - Math.exp(-dt * 9)); }
     renderer.setScissorTest(false);
     island.place(); const key = moved + (m.az * 4 | 0) + salt.u.uRise.value + want.rise; if (key !== shadeKey) { shadeKey = key; salt.shade(island.flats); }
     sky.userData.follow(camera); sky.userData.u.uMoon.value = m.moon;

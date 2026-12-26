@@ -9,8 +9,9 @@
 .dhero__pin { position: absolute; inset: 0; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; }
 .dhero__pin.is-drag { cursor: grabbing; }
 .land.is-dark { color: #fff; }
-/* the two corners darken a little, so small white words stay readable */
-.land.is-dark .dhero__pin::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(46vw 78svh at 0 100%, rgba(var(--corner), .80), rgba(var(--corner), .52) 46%, transparent), radial-gradient(34vw 60svh at 100% 100%, rgba(var(--corner), .74), rgba(var(--corner), .40) 48%, transparent); }
+/* the two corners darken a little, so small white words stay readable. The shade runs on below
+   the screen, so it has no edge when it moves up with them */
+.land.is-dark .dhero__pin::before { content: ""; position: absolute; inset: 0 0 -78svh; pointer-events: none; background: radial-gradient(46vw 78svh at 0 calc(100% - 78svh), rgba(var(--corner), .80), rgba(var(--corner), .52) 46%, transparent), radial-gradient(34vw 60svh at 100% calc(100% - 78svh), rgba(var(--corner), .74), rgba(var(--corner), .40) 48%, transparent); }
 [data-company="minerals"] { --corner: 62, 28, 84; }
 [data-company="processors"] { --corner: 5, 22, 34; }
 .dhero__head { position: absolute; inset: calc(var(--nav-h) + clamp(4px, 1.6vh, 20px)) 0 auto; pointer-events: none; }
@@ -173,7 +174,7 @@
 
 /* ---- Phones and upright tablets: the land above, the words below ------------------------------------------ */
 @media (max-aspect-ratio: 82/100) {
-  .land.is-dark .dhero__pin::before { background: linear-gradient(0deg, rgba(var(--corner), .92), rgba(var(--corner), .78) 26%, transparent 46%); }
+  .land.is-dark .dhero__pin::before { inset: 0; background: linear-gradient(0deg, rgba(var(--corner), .92), rgba(var(--corner), .78) 26%, transparent 46%); }
   .dhero__title { font-size: calc((100vw - var(--gutter) * 2) / var(--em)); }
   .crumbs ol { flex-wrap: nowrap; }
   .dhero__head { inset-block-start: calc(var(--nav-h) + 4px); }
@@ -181,7 +182,7 @@
   .dhero__text { width: auto; }
   .dhero__facts { display: none; }
   .dhero__cta { padding-right: calc(var(--fab-clear) - 10px); }
-  .dov__pin { align-items: flex-end; padding-bottom: calc(var(--fab-clear) - 6px); }
+  .dov__pin { container: land / size; align-items: flex-end; padding-bottom: calc(var(--fab-clear) - 6px); }
   .dov__text { width: 100%; max-width: 36rem; padding-top: 0; }
   .dov__title { font-size: clamp(1.9rem, 7.4vw, 3.2rem); }
   .dov__body { font-size: 1.02rem; line-height: 1.45; }
@@ -198,19 +199,22 @@
   .tstep__text p:last-child { font-size: 1.05rem; }
 }
 @media (prefers-reduced-motion: reduce) { .tour__head, .tstep, .flag__name span, .prism__turn { transition: none !important; } }
-@media (max-width: 600px) { :is(.dhero, .pour) .crumbs li:first-child, :is(.dhero, .pour) .crumbs li:nth-child(2)::before { display: none; } }
+@media (max-width: 600px) { :is(.dhero, .pour, .doverview) .crumbs li:first-child, :is(.dhero, .pour, .doverview) .crumbs li:nth-child(2)::before { display: none; } }
+/* a low phone (only the Silica Sand page has these rows): the words give the year and the capacity, and the five grades follow, so the land gets this room */
+@media (max-aspect-ratio: 82/100) { @container land (max-height: 720px) { .dov__facts { display: none; } } }
 
 /* ---- Without 3D: still pictures of the same land, and the walk as a plain list ------------------------------- */
 .no-3d .land { background: var(--salt); }
 .no-3d .land.is-dark { background: rgb(var(--corner)); }
 .no-3d .dhero { background: center bottom / cover no-repeat; }
 .no-3d .dhero__pin { cursor: auto; }
+@media (max-aspect-ratio: 82/100) and (max-width: 600px) { .no-3d .dhero { height: auto; min-height: max(100svh, 204vw); } }
 .no-3d [data-company="kaolin"] .dhero { background-image: url("../../img/world/kaolin-hero.webp"); }
 .no-3d [data-company="minerals"] .dhero { background-image: url("../../img/world/minerals-hero.webp"); }
 .no-3d [data-company="processors"] .dhero { background-image: url("../../img/world/processors-hero.webp"); }
 .no-3d [data-company="farm"] .dhero { background-image: url("../../img/world/farm-hero.webp"); }
 .no-3d .land .doverview { height: auto; }
-.no-3d .dov__pin { position: relative; height: auto; min-height: 0; padding-block: var(--section-y); background: right var(--gutter) center / min(44vw, 720px) auto no-repeat; }
+.no-3d .dov__pin { container-type: normal; position: relative; height: auto; min-height: 0; padding-block: var(--section-y); background: right var(--gutter) center / min(44vw, 720px) auto no-repeat; }
 .no-3d [data-company="silica"] .dov__pin { background-image: url("../../img/land/silica-960.webp"); }
 .no-3d [data-company="kaolin"] .dov__pin { background-image: url("../../img/land/kaolin-960.webp"); }
 .no-3d [data-company="minerals"] .dov__pin { background-image: url("../../img/land/minerals-960.webp"); }

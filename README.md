@@ -141,6 +141,8 @@ cd tools/world && npm run previews
 - `assets/js/core/stage.js` turns scrolling into camera moves. Each section lists its stops: which part of the page, where the camera stands and what hour it is.
 - **To move the camera on the homepage**, edit the stops at the end of `assets/js/sections/opening.js`. For a company's page, edit its entry under `LAND` at the top of `assets/js/sections/division.js`. For the plant at night, edit `PLACES` in `assets/js/sections/infrastructure.js`.
 - **A new export country or state** gets its line on the globe once its position is in `PLACES` in `assets/js/sections/presence.js`. Until then it still appears in the list.
+- **Words over the land.** On a phone the land stays still while the page scrolls, so words would cross it. Each block of words fades before that (`S.words` in `stage.js`), and a company's land stands in the room above its words (`S.above`). New words placed over the 3D need their own `S.words` line.
+- **The flamingos** never stand behind words that can be read. `stage.js` tells the 3D world where the words are, and `tools/world/src/life.js` takes those birds away.
 - After changing a camera stop, take the still pictures again (`npm run stills` in `tools/world`).
 
 ### Light enough for real visitors
@@ -315,10 +317,11 @@ review/retired/               things no longer on the site. film-version/ holds 
 
 ## 9. Quality checks already run
 
-Run on 24 Dec 2026 in Chrome on a Mac. **Not yet checked on a real phone, in Safari or in Firefox.** Do that before launch.
+Run on 24 and 26 Dec 2026 in Chrome on a Mac. **Not yet checked on a real phone, in Safari or in Firefox.** Do that before launch.
 
-- **Every page, on a laptop and a phone size:** scrolled from top to bottom the way a visitor does. No browser errors, nothing that stays hidden, no sideways scrolling, no broken pictures or dead links.
-- **The first screens** at sizes from 320 × 568 to 1920 × 950, upright, sideways and in small windows: the whole title or company name can be read, the land never covers the words, and the five companies are one tap away.
+- **Every page, on a laptop and a phone size:** scrolled from top to bottom the way a visitor does. No browser errors, nothing that stays hidden, no link that something covers, no sideways scrolling, no broken pictures or dead links.
+- **Words over the 3D:** on phones, words are gone before they reach the land; on wide screens, before they reach the logo. No bird stands behind words that can be read.
+- **The first screens** at sizes from 320 × 454 (a small phone with the browser's bars showing) to 1920 × 950, upright, sideways and in small windows: the whole title or company name can be read, the land never covers the words, and the five companies are one tap away.
 - **Speed:** the homepage scrolls at 60 frames a second at 1440 × 900 on a sharp screen, and at phone size with the processor slowed four times.
 - **Opened by a double-click:** every page works without a server, 3D included.
 - **Keyboard only:** all 134 stops on the homepage, and every stop on the Silica Sand and Minerals pages, can be seen, have a name and show a focus ring (gold on dark ground, green on light). The Businesses panel, the phone menu, the pause button, the privacy window, the form with its errors and thank-you, the grades, the sieve test, the plant and the questions all work without a mouse.

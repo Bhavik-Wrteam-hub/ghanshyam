@@ -45,6 +45,17 @@
     o.hz = ray(at); o.sky = (ray(0) - o.hz) / (run || .64); if (o.hw === undefined) o.hw = .07; return o;   /* run: how far up the sky the top edge reaches. The logo stands there, so not to the darkest blue */
   };
 
+  function inside(el, pin) { for (var y = 0; el && el !== pin; el = el.offsetParent) y += el.offsetTop; return y; }   /* how far down its pin an element stands, whatever moves it for the moment */
+  /** Upright screens: the land stands in the room above its words, as large as it fits, and the
+      veil begins where they do. o.w: the width that must fit when there is room to spare; o.tip: how
+      high the land stands above the point the camera looks at. Its foot follows from out, y, el and
+      slide: the rim lies 10.1 from the centre and 2.35 deep. sink: the share of it that has to show. */
+  S.above = function (words, pin, o) {
+    var room = inside(words, pin), a = o.el * Math.PI / 180, low = ((o.y + 2.35) * Math.cos(a) + (10.1 + (o.slide || 0) - o.out) * Math.sin(a)) * 1.055 * (o.sink || 1);
+    var fit = Math.max(90, room - 16), px = Math.min(W / o.w, fit / (o.tip + low)), look = room - 8 - Math.max(0, fit - px * (o.tip + low)) * .3 - low * px;
+    return S.horizon({ w: W / px, h: 9, el: o.el, sx: 0, sy: 1 - 2 * look / H, up: (1 - room / H) * 100 + 12 }, (look - 1.67 * px) / H);
+  };
+
   /* ---- States --------------------------------------------------------------------- */
   var BASE = { mood: 'dawn', slide: 0, lift: 0, dim: 0, hot: 0, grow: 1, title: 0, haze: 0, hazeCol: [244, 247, 248], hazeTo: 60, hazeUp: 66, refl: 1, birds: 1, tone: 'light' };
   function solve(st) {
@@ -53,6 +64,7 @@
     ['slide', 'lift', 'dim', 'hot', 'grow'].forEach(function (n) { o[n] = five(o[n]); });
     o.shot = Object.assign({}, S.world.SHOT, typeof st.shot === 'function' ? st.shot() : st.shot, portrait ? (typeof st.tall === 'function' ? st.tall() : st.tall) : null);
     if (portrait && st.hazeTall !== undefined) o.haze = st.hazeTall;
+    if (o.shot.up !== undefined) { o.hazeUp = o.shot.up; delete o.shot.up; }   /* where the veil ends, from S.above */
     return o;
   }
   function mix(a, b, t) {
@@ -117,11 +129,42 @@
     S.windows.forEach(function (w) {
       w.y = top(w.el); w.h = w.el.offsetHeight;
       if (!w.stops || !S.world) return;
-      w.line = w.stops.filter(function (s) { return !s.when || s.when(); }).map(function (s) { var y = top(s.el) + (s.a || 0) * s.el.offsetHeight - (s.v || 0) * H; return { y0: y, y1: y + (s.hold || 0) * H, st: solve(s.state), stop: s }; }).sort(function (a, b) { return a.y0 - b.y0; });
+      w.line = w.stops.filter(function (s) { return !s.when || s.when(); }).map(function (s) { var y = top(s.el) + (s.a || 0) * s.el.offsetHeight - (s.v || 0) * H; return { y0: y, y1: y + ((typeof s.hold === 'function' ? s.hold() : s.hold) || 0) * H, st: solve(s.state), stop: s }; }).sort(function (a, b) { return a.y0 - b.y0; });
     });
+    var bar = document.querySelector('.site-header'); bar = bar ? bar.offsetHeight : 0; words.forEach(function (w) { place(w, bar); });
     S.tops && S.tops.forEach(function (f) { f(); });
   }
   S.measure = measure; S.tops = [];
+
+  /* ---- Words that share the screen with the land. The land stands still while the page moves,
+     so words that simply scrolled away would cross it on a phone, run into the logo on a wide
+     screen and end up in the light of the next scene. They fade as the page carries them off.
+     el: what fades; pin: what holds it on the screen; box: the section the pin travels
+     through; first: where the words begin; from: how near its place el has to be before it
+     shows, in screens, upright and wide, for words that would come in over another scene. -- */
+  var words = [];
+  S.words = function (o) { o.el.classList.add('words'); o.o = 1; words.push(o); };
+  function place(w, bar) {
+    var at = (inside(w.first || w.el, w.pin) - bar) / H;   /* the way from the first line to the logo */
+    w.lines = Array.prototype.slice.call(w.el.querySelectorAll('h1, h2, h3, h4, p, li, dt, dd, a, button'));
+    w.y0 = top(w.box); w.y1 = w.y0 + w.box.offsetHeight - Math.min(w.pin.offsetHeight, H); w.end = portrait ? .2 : clamp(at, .2, .45);
+  }
+  function fade(y) {
+    words.forEach(function (w) {
+      var o = 1, near = w.from && w.from[portrait ? 0 : 1];
+      if (y !== null) { o = 1 - smooth(w.end * .1, w.end, (y - w.y1) / H); if (near) o = Math.min(o, 1 - smooth(near - .2, near, (w.y0 - y) / H)); }
+      o = o > .996 ? 1 : o < .004 ? 0 : o; if (o === w.o) return;
+      w.o = o; w.el.style.opacity = o === 1 ? '' : o.toFixed(3); w.el.classList.toggle('is-gone', o < .05);
+    });
+  }
+  /* what can be read right now, as boxes on the screen: the 3D world keeps its birds away from there */
+  function lines(y) {
+    var out = [];
+    if (S.opened) words.forEach(function (w) {
+      if (w.o > .9 && y > w.y0 - H && y < w.y1 + H) w.lines.forEach(function (e) { var r = e.getBoundingClientRect(); if (r.width > 2 && r.bottom > 0 && r.top < H) out.push({ l: r.left - 6, r: r.right + 6, t: r.top - 4, b: r.bottom + 4 }); });
+    });
+    return out;
+  }
 
   /* ---- One picture ------------------------------------------------------------------- */
   var was = null;
@@ -134,6 +177,7 @@
       var size = Math.min(H, b) - Math.max(0, a); if (size > best) { best = size; main = w; }
       views.push({ name: w.scene, y0: a, y1: b, w: w });
     });
+    fade(y); world.want.words = lines(y);
     /* one island only: if two sections show it, the larger one leads */
     var lead = views.filter(function (v) { return v.name === 'island'; }).sort(function (a, b) { return (Math.min(H, b.y1) - Math.max(0, b.y0)) - (Math.min(H, a.y1) - Math.max(0, a.y0)); })[0];
     world.views = views.filter(function (v) { return v.name !== 'island' || v === lead; });
@@ -207,7 +251,7 @@
   function finish() { if (!loader) return; loader.classList.add('is-done'); var l = loader; setTimeout(function () { l.remove(); }, 1000); loader = null; GG.loaded = true; }
   function flat(why) {
     if (why) console.warn('[stage] showing still pictures:', why && why.message || why);
-    document.documentElement.classList.add('no-3d'); if (canvas) { canvas.remove(); canvas = null; } S.world = null; finish(); if (!S.opened) open();
+    document.documentElement.classList.add('no-3d'); if (canvas) { canvas.remove(); canvas = null; } S.world = null; fade(null); finish(); if (!S.opened) open();
     S.windows.forEach(function (w) { if (w.flat) w.flat(); });
   }
   S.arc = function (i, v) { var a = loader && loader.querySelectorAll('.a')[i]; if (a) a.style.strokeDashoffset = 1 - v; };

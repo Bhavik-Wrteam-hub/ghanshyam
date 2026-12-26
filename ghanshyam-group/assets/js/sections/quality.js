@@ -69,6 +69,7 @@
       GG.reducedMQ.addEventListener('change', function () { if (GG.reduced()) finish(); });
 
       S.window(win, {
+        solid: true,   /* its words scroll, so the menu stands on its own ground */
         scene: 'sieve',
         open: function (world) { var ready = document.fonts && document.fonts.load ? document.fonts.load('680 76px "Mona Sans"') : Promise.resolve(); function go() { world.open('sieve', { labels: [mesh + ' 100', mesh + ' 30'] }); } ready.then(go, go); },
         flat: finish,
